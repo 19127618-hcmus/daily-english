@@ -25,9 +25,9 @@ for (const l of LESSONS) {
 console.log(`Đã tạo ${LESSONS.length} bài.`);
 
 const CLASSES = [
-  { name: "Lớp 4A", mode: "weekly", days: [2, 4, 6], per_session: 1, roster: ["Minh Anh", "Bảo Ngọc", "Gia Huy", "Khánh Linh", "Đức Minh", "Thảo Vy"], plan: [[["p1"], ["g1"], ["p2"]], ["c1", "g2"], [["c2"], ["p3"], ["g3"]]] },
-  { name: "Lớp 5B", mode: "daily", days: [1, 3, 5], per_session: 1, roster: ["An Nhiên", "Quốc Bảo", "Hà My", "Tuấn Kiệt", "Phương Linh"], plan: [[["g1"], ["p1"], ["c3"]], ["p2"], [["c1"], ["g2"]]] },
-  { name: "Lớp 6C", mode: "weekly", days: [1, 3, 5], per_session: 2, roster: ["Hoàng Nam", "Mai Chi", "Nhật Quang", "Thu Trang"], plan: [[["c3", "g1"], ["c2", "p3"]], ["c1"], [["g2", "g3"]]] },
+  { name: "Class 4A", mode: "weekly", days: [2, 4, 6], per_session: 1, roster: ["Minh Anh", "Bảo Ngọc", "Gia Huy", "Khánh Linh", "Đức Minh", "Thảo Vy"], plan: [[["p1"], ["g1"], ["p2"]], ["c1", "g2"], [["c2"], ["p3"], ["g3"]]] },
+  { name: "Class 5B", mode: "daily", days: [1, 3, 5], per_session: 1, roster: ["An Nhiên", "Quốc Bảo", "Hà My", "Tuấn Kiệt", "Phương Linh"], plan: [[["g1"], ["p1"], ["c3"]], ["p2"], [["c1"], ["g2"]]] },
+  { name: "Class 6C", mode: "weekly", days: [1, 3, 5], per_session: 2, roster: ["Hoàng Nam", "Mai Chi", "Nhật Quang", "Thu Trang"], plan: [[["c3", "g1"], ["c2", "p3"]], ["c1"], [["g2", "g3"]]] },
 ];
 const slots = (c, from, to) => { const o = []; for (let d = from; d <= to; d = addDays(d, 1)) if (c.mode === "daily" || c.days.includes(weekday(d))) o.push(d); return o; };
 const creds = [];
@@ -41,7 +41,7 @@ for (const c of CLASSES) {
   slots(c, addDays(today, 1), addDays(today, 60)).slice(0, fut.length).forEach((d, i) => (sched[d] = [...fut[i]]));
   ok(await sb.from("schedule").insert(Object.entries(sched).flatMap(([d, ls]) => ls.map((l) => ({ class_id: cls.id, lesson_id: ids[l], open_date: d })))));
 
-  const suffix = slugify(c.name).replace(/^lop/, "");
+  const suffix = slugify(c.name).replace(/^(lop|class)/, "");
   for (const [k, name] of c.roster.entries()) {
     const username = `${slugify(name)}.${suffix}`;
     let uid;
