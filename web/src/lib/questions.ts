@@ -1,7 +1,7 @@
-// Kiểu dữ liệu bài tập, bản "công khai" gửi cho học sinh (không có đáp án) và hàm chấm điểm.
-// Dùng chung cho server và client.
+// Exercise data types, the "public" version sent to students (no answers) and the marking functions.
+// Shared by server and client.
 
-export type LessonType = "phonics" | "cambridge" | "giaotiep";
+export type LessonType = "phonics" | "cambridge" | "communication";
 
 export type Spot = { x: number; y: number; a: string };
 
@@ -44,22 +44,22 @@ export type PublicQuestion =
       say?: string;
     };
 
-// Trạng thái câu trả lời của học sinh
+// A student's answer state
 export type AnswerState = {
   pick?: number; // mcq / listen
   v?: string[]; // fill
-  seq?: number[]; // order: chỉ số trong words
-  m?: Record<string, number | string>; // match: trái→vị trí phải; drop: thẻ→từ; lines: tên→điểm
+  seq?: number[]; // order: indexes into words
+  m?: Record<string, number | string>; // match: left→right position; drop: card→word; lines: name→spot
 };
 
-// e = tên tiếng Anh, n = tên tiếng Việt
-export const TYPES: Record<LessonType, { e: string; n: string; c: string; l: string }> = {
-  phonics: { e: "Phonics", n: "Phonics", c: "ph", l: "P" },
-  cambridge: { e: "Cambridge", n: "Cambridge", c: "ca", l: "C" },
-  giaotiep: { e: "Communication", n: "Giao tiếp", c: "gt", l: "G" },
+// en = English name, vi = Vietnamese name
+export const TYPES: Record<LessonType, { en: string; vi: string; c: string; l: string }> = {
+  phonics: { en: "Phonics", vi: "Phonics", c: "ph", l: "P" },
+  cambridge: { en: "Cambridge", vi: "Cambridge", c: "ca", l: "C" },
+  communication: { en: "Communication", vi: "Giao tiếp", c: "co", l: "S" },
 };
 
-// [tiếng Anh, tiếng Việt] — dùng: tr(...QT[type])
+// [English, Vietnamese] — usage: tr(...QT[type])
 export const QT: Record<QType, [string, string]> = {
   mcq: ["Multiple choice", "Trắc nghiệm"],
   listen: ["Listen & choose", "Nghe & chọn"],
@@ -76,7 +76,7 @@ export const hash = (s: string) => {
   return h;
 };
 
-/** Trộn ngẫu nhiên nhưng cố định theo seed (server và client ra cùng kết quả). */
+/** Seeded shuffle (server and client get the same order). */
 export function shuffleIdx(n: number, seed: number): number[] {
   const a = Array.from({ length: n }, (_, i) => i);
   let s = seed % 233280 || 7;
@@ -85,7 +85,7 @@ export function shuffleIdx(n: number, seed: number): number[] {
     const j = Math.floor((s / 233280) * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
-  // tránh trường hợp trộn xong vẫn y nguyên thứ tự
+  // avoid a shuffle that leaves the original order
   if (n > 1 && a.every((v, i) => v === i)) a.push(a.shift()!);
   return a;
 }
@@ -156,7 +156,7 @@ export function toPublic(q: Question, seed: number): PublicQuestion {
   }
 }
 
-/** Đáp án đúng cho từng mục, dùng để tô xanh/đỏ sau khi kiểm tra. */
+/** Correct answer for each item, used to colour green/red after checking. */
 export type Reveal =
   | { type: "mcq" | "listen"; ans: number }
   | { type: "fill"; ans: string[] }
@@ -208,7 +208,7 @@ export function grade(q: Question, st: AnswerState, seed: number): number {
 
 export const stars = (s: number, t: number) => (!t ? 0 : s / t >= 0.9 ? 3 : s / t >= 0.6 ? 2 : 1);
 
-/** Kiểm tra dữ liệu bài tập do giáo viên nhập; trả về danh sách câu hợp lệ. */
+/** Validate exercises entered by a teacher; returns the valid ones. */
 export function sanitizeQuestions(input: unknown): Question[] {
   if (!Array.isArray(input)) return [];
   const out: Question[] = [];
@@ -224,7 +224,7 @@ export function sanitizeQuestions(input: unknown): Question[] {
       const say = str(raw.say);
       if (t === "mcq" && !q) continue;
       if (t === "listen" && !say) continue;
-      out.push({ type: t, q: q || "Nghe và chọn đáp án đúng", say: say || undefined, opts: keep.map(([o]) => o), ans: Math.max(0, keep.findIndex(([, i]) => i === ans)) });
+      out.push({ type: t, q: q || "Listen and choose the right answer", say: say || undefined, opts: keep.map(([o]) => o), ans: Math.max(0, keep.findIndex(([, i]) => i === ans)) });
     } else if (t === "fill") {
       const q = str(raw.q);
       const ans = (Array.isArray(raw.ans) ? raw.ans : []).map(str).filter(Boolean);
@@ -233,15 +233,15 @@ export function sanitizeQuestions(input: unknown): Question[] {
     } else if (t === "order") {
       const ans = str(raw.ans).replace(/\s+/g, " ");
       if (ans.split(" ").length < 2) continue;
-      out.push({ type: "order", q: str(raw.q) || "Sắp xếp thành câu đúng", ans });
+      out.push({ type: "order", q: str(raw.q) || "Put the words in order", ans });
     } else if (t === "match" || t === "drop") {
       const key = t === "match" ? "pairs" : "cards";
       const list = (Array.isArray(raw[key]) ? (raw[key] as unknown[]) : [])
         .map((p) => (Array.isArray(p) ? [str(p[0]), str(p[1])] : ["", ""]) as [string, string])
         .filter(([a, b]) => a && b);
       if (list.length < 2) continue;
-      if (t === "match") out.push({ type: "match", q: str(raw.q) || "Nối từ với nghĩa", pairs: list });
-      else out.push({ type: "drop", q: str(raw.q) || "Kéo từ vào đúng hình", cards: list });
+      if (t === "match") out.push({ type: "match", q: str(raw.q) || "Match the words", pairs: list });
+      else out.push({ type: "drop", q: str(raw.q) || "Drag each word to the right picture", cards: list });
     } else if (t === "lines") {
       const spots = (Array.isArray(raw.spots) ? (raw.spots as Record<string, unknown>[]) : [])
         .map((s) => ({ x: Math.min(1, Math.max(0, Number(s.x))), y: Math.min(1, Math.max(0, Number(s.y))), a: str(s.a) }))
@@ -253,7 +253,7 @@ export function sanitizeQuestions(input: unknown): Question[] {
       const exName = typeof raw.ex === "string" && names.includes(raw.ex) ? raw.ex : null;
       out.push({
         type: "lines",
-        q: str(raw.q) || "Nghe và nối tên với hình. Có một ví dụ.",
+        q: str(raw.q) || "Listen and draw lines from the names to the picture. There is one example.",
         scene,
         img: scene ? undefined : img,
         h: Math.round(Math.min(1600, Math.max(200, Number(raw.h) || 460))),

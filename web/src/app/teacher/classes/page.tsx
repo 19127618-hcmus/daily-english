@@ -54,7 +54,7 @@ export default async function ClassesPage({ searchParams }: PageProps<"/teacher/
         {classes.map((x) => <Link key={x.id} href={`/teacher/classes?class=${x.id}`} className={x.id === c.id ? "on" : ""}>{x.name}<span className="count" aria-label={tr("students", "học sinh")}>{counts.get(x.id) ?? 0}</span></Link>)}
       </div>
 
-      {/* key: đổi lớp thì làm mới trạng thái các ô nhập/menu */}
+      {/* key: switching class resets the inputs/menus state */}
       <Fragment key={c.id}>
       <div className="card" style={{ marginBottom: 18 }}>
         <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
@@ -129,7 +129,7 @@ export default async function ClassesPage({ searchParams }: PageProps<"/teacher/
                       const r = R.get(`${s.id}|${id}`);
                       if (!r) return <td key={id} className="n"><span className="sc" style={{ background: "var(--bad-s)", color: "var(--bad)" }}>{tr("not yet", "chưa")}</span></td>;
                       const p = r.best_score / r.total;
-                      const k = p >= 0.9 ? "ok" : p >= 0.6 ? "gt" : "ph";
+                      const k = p >= 0.9 ? "ok" : p >= 0.6 ? "co" : "ph";
                       return <td key={id} className="n"><span className="sc" style={{ background: `var(--${k}-s)`, color: `var(--${k})` }}>{r.best_score}/{r.total}</span></td>;
                     })}
                   </tr>

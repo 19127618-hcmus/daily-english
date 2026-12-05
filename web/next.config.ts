@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
-// Mọi trang đều phụ thuộc người dùng đăng nhập (cookie) nên render động, không dùng Cache Components.
-// Nhận cả 2 kiểu tên biến: kiểu cũ (NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY) và kiểu Supabase mới
-// (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY, vd khi dán từ Supabase hoặc dùng tích hợp Vercel).
-// Hai giá trị này là công khai (trình duyệt cần dùng) nên được nhúng lúc build.
+// Every page depends on the signed-in user (cookie), so pages render dynamically; Cache Components are not used.
+// Accepts both env var naming styles: the old one (NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY) and Supabase's new one
+// (SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY, e.g. pasted from Supabase or set by the Vercel integration).
+// Both values are public (the browser needs them), so they are inlined at build time.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
 const supabaseKey =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "";
@@ -11,7 +11,7 @@ const supabaseKey =
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseKey },
   images: { remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }] },
-  // Đường dẫn cũ bằng tiếng Việt (/hs, /gv…) chuyển sang đường dẫn tiếng Anh, để link/bookmark cũ vẫn dùng được
+  // Redirect the old Vietnamese paths (/hs, /gv…) to the English ones so old links and bookmarks keep working
   async redirects() {
     const map: [string, string][] = [
       ["/hs/bai/:id", "/student/lessons/:id"],

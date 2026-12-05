@@ -28,18 +28,18 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
   const [opened, { data: results }, { data: nextRow }, cls] = await Promise.all([
     openedForClass(profile.class_id, today),
     supabase.from("results").select("lesson_id,best_score,total").eq("student_id", profile.id),
-    // Ngày có bài mới tiếp theo (học sinh không xem được nội dung bài tương lai, chỉ biết ngày)
+    // Date of the next new lesson (students can't see future lesson content, only the date)
     createAdminClient().from("schedule").select("open_date").eq("class_id", profile.class_id).gt("open_date", today).order("open_date").limit(1).maybeSingle(),
     classOf(profile),
   ]);
   const res = new Map((results ?? []).map((r) => [r.lesson_id as string, r]));
   const dueDays = cls?.due_days ?? 7;
 
-  // Trạng thái từng bài: đã làm / trễ hạn / còn hạn
+  // Status of each lesson: done / overdue / still open
   const items = opened.map((o) => {
     const due = addDays(o.date, dueDays);
     const result = res.get(o.id) ?? null;
-    const left = diffDays(today, due); // số ngày còn lại tới hạn (âm = đã trễ)
+    const left = diffDays(today, due); // days left until due (negative = overdue)
     const status: LessonStatus = result ? "done" : left < 0 ? "late" : "todo";
     return { ...o, type: o.type as LessonType, due, left, result, status };
   });
@@ -54,7 +54,7 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
     .sort((a, b) =>
       sort === "newest" ? b.date.localeCompare(a.date) || a.title.localeCompare(b.title)
       : sort === "oldest" ? a.date.localeCompare(b.date) || a.title.localeCompare(b.title)
-      // Chưa làm trước: trễ hạn → còn hạn (hạn gần nhất trước) → đã làm (mới nhất trước)
+      // To do first: overdue → open (nearest due date first) → done (newest first)
       : rank[a.status] - rank[b.status] || (a.status === "done" ? b.date.localeCompare(a.date) : a.due.localeCompare(b.due)) || a.title.localeCompare(b.title),
     );
 
@@ -67,7 +67,7 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
     const s = q.toString();
     return s ? `/student?${s}` : "/student";
   };
-  const tabs: [string, string][] = [["", tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k, tr(v.e, v.n)] as [string, string])];
+  const tabs: [string, string][] = [["", tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k, tr(v.en, v.vi)] as [string, string])];
 
   return (
     <>

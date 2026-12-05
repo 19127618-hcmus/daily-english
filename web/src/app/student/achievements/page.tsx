@@ -39,7 +39,7 @@ export default async function Achievements() {
                 return (
                   <tr key={r.lesson_id}>
                     <td data-l={H.l}><b>{l.title}</b></td>
-                    <td data-l={H.t}><span className={`pill t t-${t.c}`}>{tr(t.e, t.n)}</span></td>
+                    <td data-l={H.t}><span className={`pill t t-${t.c}`}>{tr(t.en, t.vi)}</span></td>
                     <td data-l={H.d}>{new Date(r.updated_at).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}</td>
                     <td data-l={H.b} className="n">{r.best_score}/{r.total}</td>
                     <td data-l={H.a} className="n">{r.attempts}</td>

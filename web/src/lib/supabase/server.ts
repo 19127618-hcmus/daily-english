@@ -10,7 +10,7 @@ export async function createClient() {
         try {
           list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
-          // Gọi từ Server Component: bỏ qua, proxy sẽ làm mới phiên.
+          // Called from a Server Component: ignore, the proxy refreshes the session.
         }
       },
     },

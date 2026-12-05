@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { MASCOT_SVG } from "@/lib/mascot";
 
-// Ảnh xem trước khi chia sẻ link (Zalo, Facebook, Messenger…): 1200×630
+// Link preview image for sharing (Zalo, Facebook, Messenger…): 1200×630
 export const alt = "Daily English: Phonics, Cambridge, Speaking";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

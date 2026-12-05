@@ -10,11 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getLang()) === "vi" ? "Đăng nhập" : "Sign in" };
 }
 
-// Nhãn 3 dạng bài: cùng hàng, cách đều, nằm dưới hẳn mặt trời
+// Labels for the 3 lesson types: one row, evenly spaced, fully below the sun
 const TAGS = [
-  { x: 12, y: 342, r: -5, t: "Phonics", c: "#a85e79" },
-  { x: 196, y: 356, r: 3, t: "Cambridge", c: "#4f73a8" },
-  { x: 380, y: 336, r: -3, t: "Giao tiếp", e: "Speaking", c: "#9a7432" },
+  { x: 12, y: 342, r: -5, en: "Phonics", vi: "Phonics", c: "#a85e79" },
+  { x: 196, y: 356, r: 3, en: "Cambridge", vi: "Cambridge", c: "#4f73a8" },
+  { x: 380, y: 336, r: -3, en: "Speaking", vi: "Giao tiếp", c: "#9a7432" },
 ];
 
 export default async function LoginPage() {
@@ -30,9 +30,9 @@ export default async function LoginPage() {
             <Mascot x={100} y={6} width={360} height={322} />
             <g fontFamily="Inter,sans-serif" fontWeight="800" fontSize="24" textAnchor="middle">
               {TAGS.map((g) => (
-                <g key={g.t} transform={`rotate(${g.r} ${g.x + 84} ${g.y + 32})`}>
+                <g key={g.en} transform={`rotate(${g.r} ${g.x + 84} ${g.y + 32})`}>
                   <rect x={g.x} y={g.y} width={168} height="64" rx="18" fill="#fff" stroke="#3b2f4f" strokeWidth="3" />
-                  <text x={g.x + 84} y={g.y + 41} fill={g.c}>{"e" in g ? tr(g.e!, g.t) : g.t}</text>
+                  <text x={g.x + 84} y={g.y + 41} fill={g.c}>{tr(g.en, g.vi)}</text>
                 </g>
               ))}
             </g>

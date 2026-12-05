@@ -16,7 +16,7 @@ function Card({ on, b, label, onClick, bgsw, style }: CardProps) {
   );
 }
 
-/** Chọn màu chủ đạo + màu nền. `cur` có thể rỗng khi đang dùng màu kế thừa (inherit). */
+/** Accent + background colour picker. `cur` may be empty while the inherited colours are used. */
 export function LookPicker({ cur, inherit, onSet }: {
   cur: { a: string | null; bg: string | null };
   inherit?: Look & { label: string };
@@ -34,12 +34,12 @@ export function LookPicker({ cur, inherit, onSet }: {
           <Card on={!cur.a} b={ACC[inherit.a].b} label={inherit.label} onClick={() => set("theme", null)}
             style={{ background: `repeating-linear-gradient(135deg,${ACC[inherit.a].b} 0 12px,${ACC[inherit.a].d} 12px 24px)` }} />
         )}
-        {Object.entries(ACC).map(([k, t]) => <Card key={k} on={cur.a === k} b={t.b} label={tr(t.e, t.n)} onClick={() => set("theme", k)} />)}
+        {Object.entries(ACC).map(([k, t]) => <Card key={k} on={cur.a === k} b={t.b} label={tr(t.en, t.vi)} onClick={() => set("theme", k)} />)}
       </div>
       <h3 style={{ margin: "22px 0 10px" }}>{tr("Background", "Màu nền")}</h3>
       <div className="th">
         {inherit && <Card on={!cur.bg} b={bgHex(inherit.bg)} label={inherit.label} bgsw onClick={() => set("bg", null)} />}
-        {Object.entries(BGS).map(([k, b]) => <Card key={k} on={cur.bg === k} b={b.c} label={tr(b.e, b.n)} bgsw onClick={() => set("bg", k)} />)}
+        {Object.entries(BGS).map(([k, b]) => <Card key={k} on={cur.bg === k} b={b.c} label={tr(b.en, b.vi)} bgsw onClick={() => set("bg", k)} />)}
         <label className={`tc ${custom ? "on" : ""}`} style={{ ["--b" as string]: custom ? cur.bg! : "#ffffff", cursor: "pointer" }}>
           <div className="sw bgsw" style={custom ? undefined : { background: "conic-gradient(#fbe6ee,#e6effb,#e4f2e9,#fbf1dc,#fbe6ee)" }}><b /></div>
           <span>

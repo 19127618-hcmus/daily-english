@@ -5,7 +5,7 @@ import type { LessonRow } from "@/lib/data";
 import { youtubeId } from "@/lib/youtube";
 import { getTr } from "@/lib/i18n-server";
 
-/** Trang làm bài: video YouTube + trình làm bài. Dùng cho học sinh và cho giáo viên xem thử. */
+/** Lesson page: YouTube video + exercise player. Used by students and for teacher previews. */
 export async function LessonView({ lesson, preview, backHref, backLabel }: { lesson: LessonRow; preview?: boolean; backHref: string; backLabel: string }) {
   const tr = await getTr();
   const t = TYPES[lesson.type];
@@ -18,7 +18,7 @@ export async function LessonView({ lesson, preview, backHref, backLabel }: { les
           <Link className="btn sm ghost" href={backHref}>← {backLabel}</Link>
           <h1 style={{ marginTop: 12 }}>{lesson.title}</h1>
         </div>
-        <span className={`pill t t-${t.c}`} style={{ fontSize: 15 }}>{tr(t.e, t.n)}{preview ? tr(" · Preview", " · Xem thử") : ""}</span>
+        <span className={`pill t t-${t.c}`} style={{ fontSize: 15 }}>{tr(t.en, t.vi)}{preview ? tr(" · Preview", " · Xem thử") : ""}</span>
       </div>
       <div className="lesson">
         <div className={`card t-${t.c}`}>

@@ -15,7 +15,7 @@ const OPTS: [Lang, string, string][] = [
   ["vi", "Tiếng Việt", "VI"],
 ];
 
-/** Chọn ngôn ngữ (trong trang Cài đặt). */
+/** Language picker (on the Settings page). */
 export function LangSwitch() {
   const lang = useLang();
   const [pending, start] = useTransition();

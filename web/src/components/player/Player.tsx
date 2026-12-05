@@ -19,11 +19,11 @@ function say(text?: string) {
     u.rate = 0.85;
     speechSynthesis.speak(u);
   } catch {
-    /* trình duyệt không hỗ trợ đọc */
+    /* the browser has no speech synthesis */
   }
 }
 
-// answers: bản đầy đủ để chấm ngay trên máy (không phải chờ server). Điểm lưu vào sổ vẫn do server chấm lại khi nộp bài.
+// answers: the full version, used to mark on the device instantly (no server round trip). The saved score is still re-marked by the server on submit.
 type Props = { lessonId: string; questions: PublicQuestion[]; answers: Question[]; preview?: boolean; backHref: string; backLabel: string };
 
 export function Player({ lessonId, questions, answers, preview, backHref, backLabel }: Props) {
@@ -86,7 +86,7 @@ export function Player({ lessonId, questions, answers, preview, backHref, backLa
   };
   const next = () => {
     if (i < questions.length - 1) return setI(i + 1);
-    // Hiện kết quả ngay; lưu điểm ở nền (server chấm lại từ câu trả lời, không tin điểm từ trình duyệt)
+    // Show the result at once; save the score in the background (the server re-marks the answers and never trusts a score from the browser)
     const score = answers.reduce((a, q, k) => a + grade(q, sts[k] ?? {}, seedOf(lessonId, k)), 0);
     setDone({ score, total: totalPoints(answers) });
     if (preview) return;
@@ -233,7 +233,7 @@ function Match({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion,
       <p className="muted small" style={{ marginTop: -8 }}>{tr("Tap a word on the left, then tap its match on the right.", "Bấm một từ bên trái, rồi bấm ô tương ứng bên phải.")}</p>
       <div className="match">
         {q.left.map((L, li) => {
-          const pos = li; // hàng thứ li: trái là từ li, phải là vị trí li trong danh sách đã trộn
+          const pos = li; // row li: left is word li, right is position li in the shuffled list
           const linked = m[li] !== undefined;
           const ro = ownerOf(pos);
           const lc = perm ? (linked && perm[m[li]] === li ? "ok" : "bad") : sel === li ? "sel" : "";

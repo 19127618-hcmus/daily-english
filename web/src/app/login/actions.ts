@@ -11,7 +11,7 @@ export async function signIn(_: LoginState, form: FormData): Promise<LoginState>
   const password = String(form.get("p") ?? "");
   const tr = await getTr();
   if (!id || !password) return { error: tr("Please enter your username and password.", "Nhập tên đăng nhập và mật khẩu nhé.") };
-  // Có @ là email giáo viên; không có @ là tên đăng nhập học sinh
+  // With @ it is a teacher email; without @ it is a student username
   const email = id.includes("@") ? id : studentEmail(id);
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });

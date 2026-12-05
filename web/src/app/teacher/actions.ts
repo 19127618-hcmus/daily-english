@@ -5,7 +5,7 @@ import { assertTeacher, studentEmail } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTr } from "@/lib/i18n-server";
 import { addDays, slotDates, todayVN } from "@/lib/dates";
-import { sanitizeQuestions, type LessonType } from "@/lib/questions";
+import { TYPES, sanitizeQuestions, type LessonType } from "@/lib/questions";
 import { validAccent, validBg } from "@/lib/theme";
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -13,7 +13,7 @@ const fail = (e: { message: string } | null) => {
   if (e) throw new Error(e.message);
 };
 
-/* ---------- Lịch giao bài ---------- */
+/* ---------- Schedule ---------- */
 export async function placeLesson(classId: string, lessonId: string, date: string, fromDate?: string | null) {
   const { supabase } = await assertTeacher();
   if (!isDate(date) || (fromDate && !isDate(fromDate))) throw new Error((await getTr())("Invalid date", "Ngày không hợp lệ"));
@@ -40,7 +40,7 @@ export async function updateClassSchedule(classId: string, patch: { mode?: "week
   revalidatePath("/teacher", "layout");
 }
 
-/** Xếp các bài chưa giao cho lớp vào các buổi trống sắp tới, mỗi buổi `per_session` bài. */
+/** Put the class's unassigned lessons into the next free sessions, `per_session` lessons each. */
 export async function autoFill(classId: string): Promise<number> {
   const { supabase } = await assertTeacher();
   const { data: cls } = await supabase.from("classes").select("mode,days,per_session").eq("id", classId).single();
@@ -73,12 +73,12 @@ export async function clearFuture(classId: string) {
   revalidatePath("/teacher", "layout");
 }
 
-/* ---------- Bài học ---------- */
+/* ---------- Lessons ---------- */
 export async function saveLesson(input: { id?: string; title: string; type: LessonType; video_url: string; questions: unknown }) {
   const { supabase } = await assertTeacher();
   const title = String(input.title ?? "").trim();
   if (!title) return { error: (await getTr())("Please enter a lesson title", "Cô nhập tên bài nhé") };
-  if (!["phonics", "cambridge", "giaotiep"].includes(input.type)) return { error: (await getTr())("Invalid lesson type", "Dạng bài không hợp lệ") };
+  if (!Object.hasOwn(TYPES, input.type)) return { error: (await getTr())("Invalid lesson type", "Dạng bài không hợp lệ") };
   const questions = sanitizeQuestions(input.questions);
   if (!questions.length) return { error: (await getTr())("Add at least one complete exercise", "Cần ít nhất 1 bài tập điền đủ thông tin") };
   const skipped = (Array.isArray(input.questions) ? input.questions.length : 0) - questions.length;
@@ -102,7 +102,7 @@ export async function deleteLesson(id: string) {
   revalidatePath("/teacher", "layout");
 }
 
-/** Đường dẫn ảnh trong bucket lesson-images mà bài đang dùng. */
+/** Paths of images in the lesson-images bucket that a lesson uses. */
 function imagePaths(questions: unknown): string[] {
   if (!Array.isArray(questions)) return [];
   const mark = "/storage/v1/object/public/lesson-images/";
@@ -111,12 +111,12 @@ function imagePaths(questions: unknown): string[] {
     .filter(Boolean);
 }
 
-// Ảnh không còn bài nào dùng thì xoá khỏi Storage (lỗi xoá ảnh không chặn việc lưu/xoá bài).
+// Delete images no lesson uses any more from Storage (a failed delete doesn't block saving/deleting the lesson).
 async function removeImages(supabase: Awaited<ReturnType<typeof assertTeacher>>["supabase"], paths: string[]) {
   if (paths.length) await supabase.storage.from("lesson-images").remove(paths);
 }
 
-/* ---------- Lớp & học sinh ---------- */
+/* ---------- Classes & students ---------- */
 export async function createClass(name: string) {
   const { supabase } = await assertTeacher();
   const n = name.trim();
@@ -173,7 +173,7 @@ export async function setTeacherLook(kind: "theme" | "bg", value: string | null)
 
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/[^a-z0-9]/g, "");
-const newPassword = () => String(randomInt(100000, 1000000)); // 6 chữ số, dễ đọc cho học sinh nhỏ
+const newPassword = () => String(randomInt(100000, 1000000)); // 6 digits, easy for young students to read
 
 export async function addStudent(classId: string, fullName: string): Promise<{ username: string; password: string } | { error: string }> {
   const { supabase } = await assertTeacher();
@@ -181,7 +181,7 @@ export async function addStudent(classId: string, fullName: string): Promise<{ u
   if (!name) return { error: (await getTr())("Enter the student's full name", "Nhập họ tên học sinh") };
   const { data: cls } = await supabase.from("classes").select("name").eq("id", classId).single();
   if (!cls) return { error: (await getTr())("Class not found", "Không tìm thấy lớp") };
-  const base = (slugify(name.split(" ").slice(-2).join("")) || "hocsinh") + "." + (slugify(cls.name).replace(/^(lop|class)/, "") || "lop");
+  const base = (slugify(name.split(" ").slice(-2).join("")) || "student") + "." + (slugify(cls.name).replace(/^(lop|class)/, "") || "class");
   const admin = createAdminClient();
   let username = base;
   for (let k = 2; ; k++) {
@@ -224,7 +224,7 @@ export async function moveStudent(studentId: string, classId: string) {
 
 export async function deleteStudent(studentId: string) {
   await studentGuard(studentId);
-  const { error } = await createAdminClient().auth.admin.deleteUser(studentId); // profile + kết quả xoá theo cascade
+  const { error } = await createAdminClient().auth.admin.deleteUser(studentId); // profile and results are deleted by cascade
   if (error) throw new Error(error.message);
   revalidatePath("/teacher", "layout");
 }

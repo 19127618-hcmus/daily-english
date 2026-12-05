@@ -1,5 +1,5 @@
-// Tạo dữ liệu mẫu: 3 lớp, 9 bài, lịch giao bài quanh hôm nay, học sinh demo và vài kết quả.
-// Dùng: npm run seed-demo        (thêm --reset để xoá dữ liệu lớp/bài cũ trước)
+// Creates sample data: 3 classes, 9 lessons, a schedule around today, demo students and some results.
+// Usage: npm run seed-demo        (add --reset to delete old classes/lessons first)
 import { LESSONS } from "./sample-lessons.mjs";
 import { addDays, admin, slugify, studentEmail, todayVN, weekday } from "./lib.mjs";
 
@@ -13,7 +13,7 @@ if (process.argv.includes("--reset")) {
   for (const s of st ?? []) await sb.auth.admin.deleteUser(s.id);
   ok(await sb.from("classes").delete().neq("id", "00000000-0000-0000-0000-000000000000"));
   ok(await sb.from("lessons").delete().neq("id", "00000000-0000-0000-0000-000000000000"));
-  console.log("Đã xoá dữ liệu cũ.");
+  console.log("Deleted old data.");
 }
 
 const total = (l) => l.qs.reduce((a, q) => a + (q.type === "fill" ? q.ans.length : q.type === "match" ? q.pairs.length : q.type === "drop" ? q.cards.length : q.type === "lines" ? q.names.length - (q.ex ? 1 : 0) : 1), 0);
@@ -22,7 +22,7 @@ for (const l of LESSONS) {
   const row = ok(await sb.from("lessons").insert({ title: l.title, type: l.type, video_url: l.video, questions: l.qs }).select("id").single());
   ids[l.id] = row.id;
 }
-console.log(`Đã tạo ${LESSONS.length} bài.`);
+console.log(`Created ${LESSONS.length} lessons.`);
 
 const CLASSES = [
   { name: "Class 4A", mode: "weekly", days: [2, 4, 6], per_session: 1, roster: ["Minh Anh", "Bảo Ngọc", "Gia Huy", "Khánh Linh", "Đức Minh", "Thảo Vy"], plan: [[["p1"], ["g1"], ["p2"]], ["c1", "g2"], [["c2"], ["p3"], ["g3"]]] },
@@ -46,11 +46,11 @@ for (const c of CLASSES) {
     const username = `${slugify(name)}.${suffix}`;
     let uid;
     const r = await sb.auth.admin.createUser({ email: studentEmail(username), password: PASSWORD, email_confirm: true, user_metadata: { full_name: name } });
-    if (r.error) { console.warn(`  bỏ qua ${username}: ${r.error.message}`); continue; }
+    if (r.error) { console.warn(`  skipped ${username}: ${r.error.message}`); continue; }
     uid = r.data.user.id;
     ok(await sb.from("profiles").insert({ id: uid, role: "student", full_name: name, username, class_id: cls.id }));
     creds.push(`${c.name}  ${username}`);
-    // kết quả mẫu cho các bài đã mở trước hôm nay (trừ học sinh đầu tiên: để trống bài hôm nay)
+    // sample results for lessons opened before today (the first student keeps today's lesson empty)
     const rows = [];
     for (const [d, ls] of Object.entries(sched)) {
       if (d >= today) continue;
@@ -65,4 +65,4 @@ for (const c of CLASSES) {
     if (rows.length) ok(await sb.from("results").upsert(rows));
   }
 }
-console.log(`\nHọc sinh demo (mật khẩu chung: ${PASSWORD}):\n  ` + creds.join("\n  "));
+console.log(`\nDemo students (shared password: ${PASSWORD}):\n  ` + creds.join("\n  "));

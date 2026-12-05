@@ -16,7 +16,7 @@ export function Logo({ size = 40 }: { size?: number }) {
 }
 
 export function Mascot(props: React.SVGProps<SVGSVGElement>) {
-  // Nội dung là chuỗi SVG tĩnh do mình viết (lib/mascot.ts), không có dữ liệu người dùng
+  // The content is a static SVG string we wrote (lib/mascot.ts), with no user data
   return <svg viewBox={MASCOT_VIEWBOX} aria-hidden {...props} dangerouslySetInnerHTML={{ __html: MASCOT_INNER }} />;
 }
 

@@ -1,12 +1,12 @@
-// Chạy các file SQL trong supabase/migrations theo thứ tự, mỗi file một lần.
-// Dùng: npm run migrate   (cần SUPABASE_DB_URL trong .env.local)
+// Runs the SQL files in supabase/migrations in order, each one once.
+// Usage: npm run migrate   (needs SUPABASE_DB_URL in .env.local)
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import pg from "pg";
 
 const url = process.env.SUPABASE_DB_URL;
 if (!url) {
-  console.error("Thiếu SUPABASE_DB_URL trong .env.local");
+  console.error("Missing SUPABASE_DB_URL in .env.local");
   process.exit(1);
 }
 const dir = path.join(import.meta.dirname, "..", "supabase", "migrations");
@@ -23,13 +23,13 @@ for (const f of (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort()) {
     await client.query(await readFile(path.join(dir, f), "utf8"));
     await client.query("insert into public._migrations(name) values ($1)", [f]);
     await client.query("commit");
-    console.log("xong");
+    console.log("done");
   } catch (e) {
     await client.query("rollback");
-    console.log("LỖI");
+    console.log("ERROR");
     console.error(e.message);
     process.exit(1);
   }
 }
 await client.end();
-console.log("Database đã cập nhật.");
+console.log("Database is up to date.");

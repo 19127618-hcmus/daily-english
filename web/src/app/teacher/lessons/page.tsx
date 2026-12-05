@@ -15,7 +15,7 @@ export default async function LessonBank({ searchParams }: PageProps<"/teacher/l
   const { data } = await supabase.from("lessons").select("id,title,type,questions").order("created_at");
   const all = data ?? [];
   const list = all.filter((l) => !f || l.type === f);
-  const tabs: [LessonType | undefined, string][] = [[undefined, tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k as LessonType, tr(v.e, v.n)] as [LessonType, string])];
+  const tabs: [LessonType | undefined, string][] = [[undefined, tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k as LessonType, tr(v.en, v.vi)] as [LessonType, string])];
   return (
     <>
       <div className="top">
@@ -37,7 +37,7 @@ export default async function LessonBank({ searchParams }: PageProps<"/teacher/l
             return (
               <div key={l.id} className={`card t-${t.c}`} style={{ display: "grid", gap: 10, borderTop: "6px solid var(--c)" }}>
                 <div className="row" style={{ justifyContent: "space-between" }}>
-                  <span className="pill t">{tr(t.e, t.n)}</span>
+                  <span className="pill t">{tr(t.en, t.vi)}</span>
                   <span className="small muted">{tr(`${pl(qs.length, "question")} · ${pl(totalPoints(qs), "point")}`, `${qs.length} câu · ${totalPoints(qs)} điểm`)}</span>
                 </div>
                 <h3>{l.title}</h3>

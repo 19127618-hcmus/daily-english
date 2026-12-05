@@ -1,4 +1,4 @@
-// Ngày theo giờ Việt Nam, dạng YYYY-MM-DD
+// Dates in Vietnam time, as YYYY-MM-DD
 export const TZ = "Asia/Ho_Chi_Minh";
 export const todayVN = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
 
@@ -10,12 +10,12 @@ const WDF_ = {
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
 };
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** Tên thứ ngắn / đầy đủ theo ngôn ngữ (0 = Chủ nhật). */
+/** Short / full weekday names per language (0 = Sunday). */
 export const wd = (lang: Lang) => WD_[lang];
 export const wdf = (lang: Lang) => WDF_[lang];
 
 const pad = (n: number) => String(n).padStart(2, "0");
-// Tính toán ngày bằng UTC để không lệch múi giờ
+// Do date maths in UTC to avoid time-zone shifts
 export const parseD = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d));
@@ -26,7 +26,7 @@ export const addDays = (s: string, n: number) => {
   d.setUTCDate(d.getUTCDate() + n);
   return keyD(d);
 };
-/** Số ngày từ a đến b (b - a). */
+/** Days from a to b (b - a). */
 export const diffDays = (a: string, b: string) => Math.round((parseD(b).getTime() - parseD(a).getTime()) / 864e5);
 export const weekday = (s: string) => parseD(s).getUTCDay();
 export const shortD = (s: string, lang: Lang) => {
@@ -35,7 +35,7 @@ export const shortD = (s: string, lang: Lang) => {
 };
 export const fmtD = (s: string, lang: Lang) => `${WDF_[lang][parseD(s).getUTCDay()]}, ${shortD(s, lang)}`;
 
-/** Các ngày mở bài trong khoảng [from, to] theo chế độ của lớp. */
+/** Lesson-opening dates in [from, to] for the class's mode. */
 export function slotDates(c: { mode: string; days: number[] }, from: string, to: string) {
   const out: string[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) if (c.mode === "daily" || c.days.includes(weekday(d))) out.push(d);

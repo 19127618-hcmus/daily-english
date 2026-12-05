@@ -13,7 +13,7 @@ type S = { lesson_id: string; open_date: string };
 type Op = { lid: string; date: string; from?: string | null; remove?: boolean };
 type Patch = Partial<Pick<ClassRow, "mode" | "days" | "per_session" | "due_days">>;
 
-// Cập nhật lạc quan: thẻ bài hiện ngay khi thả, server lưu ở nền (lỗi thì tự quay lại như cũ).
+// Optimistic update: the lesson card shows as soon as it is dropped, the server saves in the background (rolls back on error).
 function applyOp(s: S[], o: Op): S[] {
   let r = s;
   if (o.remove) return r.filter((x) => !(x.lesson_id === o.lid && x.open_date === o.date));
@@ -27,7 +27,7 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
   const tr = useTr();
   const WD = wd(lang), WDF = wdf(lang);
   const [pending, start] = useTransition();
-  const [heavy, setHeavy] = useState(false); // thao tác không thể hiện trước (tự xếp, xoá lịch) thì làm mờ bảng
+  const [heavy, setHeavy] = useState(false); // dim the board for actions that can't be shown optimistically (auto-fill, clear schedule)
   const [sched, addOp] = useOptimistic(serverSched, applyOp);
   const [cls, patchCls] = useOptimistic(serverCls, (c: ClassRow, p: Patch) => ({ ...c, ...p }));
   const [filter, setFilter] = useState<LessonType | "all">("all");
@@ -50,7 +50,7 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
   const dates = [...new Set([...slotDates(cls, from, to), ...[...byDate.keys()].filter((d) => d >= from)])].sort();
   const older = sched.filter((s) => s.open_date < from).length;
 
-  // Lần đầu mở: cuộn tới hôm nay
+  // On first open: scroll to today
   useEffect(() => {
     const c = cols.current;
     const t = c?.querySelector<HTMLElement>(".today") ?? [...(c?.children ?? [])].find((x) => (x as HTMLElement).dataset.date! > today) as HTMLElement | undefined;
@@ -76,7 +76,7 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
   };
   const setSchedule = (p: Patch) => run(() => updateClassSchedule(cls.id, p), undefined, () => patchCls(p));
 
-  const tabs: [LessonType | "all", string][] = [["all", tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k as LessonType, tr(v.e, v.n)] as [LessonType, string])];
+  const tabs: [LessonType | "all", string][] = [["all", tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k as LessonType, tr(v.en, v.vi)] as [LessonType, string])];
 
   return (
     <div className={pending && heavy ? "spin" : ""}>
@@ -139,7 +139,7 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
                 onDragStart={(e) => { drag.current = { lid: l.id, from: null }; e.dataTransfer.setData("text/plain", l.id); }}
                 onClick={() => setPick(pick === l.id ? null : l.id)}>
                 <i />
-                <span><b>{l.title}</b><small>{tr(TYPES[l.type].e, TYPES[l.type].n)} · {used.get(l.id) ? tr(`assigned ${used.get(l.id) === 1 ? "once" : `${used.get(l.id)} times`}`, `đã giao ${used.get(l.id)} lần`) : tr("not assigned", "chưa giao")}</small></span>
+                <span><b>{l.title}</b><small>{tr(TYPES[l.type].en, TYPES[l.type].vi)} · {used.get(l.id) ? tr(`assigned ${used.get(l.id) === 1 ? "once" : `${used.get(l.id)} times`}`, `đã giao ${used.get(l.id)} lần`) : tr("not assigned", "chưa giao")}</small></span>
               </button>
             ))}
             {!lessons.length && <div className="empty">{tr("No lessons yet.", "Chưa có bài nào.")}</div>}
@@ -162,7 +162,7 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
                     <span className="small muted">{shortD(d, lang)}</span>{" "}
                     {d === today ? <span className="pill" style={{ background: "var(--brand)", color: "#fff" }}>{tr("Today", "Hôm nay")}</span>
                       : d < today ? <span className="pill" style={{ background: "var(--ok-s)", color: "var(--ok)" }}>{tr("Opened", "Đã mở")}</span> : null}
-                    {!on && <> <span className="pill" style={{ background: "var(--gt-s)", color: "var(--gt)" }}>{tr("Off schedule", "Ngoài lịch")}</span></>}
+                    {!on && <> <span className="pill" style={{ background: "var(--co-s)", color: "var(--co)" }}>{tr("Off schedule", "Ngoài lịch")}</span></>}
                   </header>
                   <div className="dz" onClick={(e) => {
                     if ((e.target as Element).closest(".lc")) return;

@@ -19,7 +19,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const lang = await getLang();
   return (
     <html lang={lang} className={inter.variable}>
-      {/* suppressHydrationWarning: extension trình duyệt (vd ColorZilla) tự thêm thuộc tính vào body */}
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla) add attributes to body */}
       <body suppressHydrationWarning>
         <LangProvider lang={lang}>{children}</LangProvider>
       </body>

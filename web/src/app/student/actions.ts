@@ -10,7 +10,7 @@ import { validAccent, validBg } from "@/lib/theme";
 export async function submitLesson(lessonId: string, states: AnswerState[]): Promise<{ score: number; total: number } | { error: string }> {
   const [{ profile }, tr] = await Promise.all([assertUser(), getTr()]);
   const admin = createAdminClient();
-  // Lấy bài và kết quả cũ cùng lúc để bớt thời gian chờ
+  // Fetch the lesson and the previous result in parallel to cut waiting time
   const [lesson, { data: old }] = await Promise.all([
     lessonForUser(profile, lessonId),
     admin.from("results").select("best_score,attempts").eq("student_id", profile.id).eq("lesson_id", lessonId).maybeSingle(),
@@ -29,7 +29,7 @@ export async function submitLesson(lessonId: string, states: AnswerState[]): Pro
       updated_at: new Date().toISOString(),
     });
     if (error) return { error: error.message };
-    // Không cần revalidatePath: trang /student là trang động, lần mở sau luôn lấy dữ liệu mới
+    // No revalidatePath needed: /student is dynamic, so the next visit always loads fresh data
   }
   return { score, total };
 }

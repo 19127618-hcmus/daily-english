@@ -143,7 +143,7 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
           <label className="f" style={{ flex: "0 1 200px" }}>
             {tr("Lesson type", "Dạng bài")}
             <select value={type} onChange={(e) => setType(e.target.value as LessonType)}>
-              {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{tr(v.e, v.n)}</option>)}
+              {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{tr(v.en, v.vi)}</option>)}
             </select>
           </label>
         </div>

@@ -1,4 +1,4 @@
-// Tranh công viên mẫu cho bài "Nghe và nối" (SVG tự vẽ, kích thước 800×460)
+// Sample park picture for the "Listen and draw lines" exercise (hand-drawn SVG, 800×460)
 const O='#3b2f4f';
 function kid(x:number,y:number,shirt:string,hair:string,o:{skin?:string;girl?:number;sit?:number;pants?:string;run?:number;up?:number;fwd?:number}={}){const sk=o.skin||'#f6c9a8',g=o.girl;
  const legs=o.sit?`<path d="M${x-7} ${y-26}h-20v24M${x+5} ${y-26}h-18v24" stroke="${o.pants||'#3d5a99'}" stroke-width="7" fill="none" stroke-linecap="round"/>`:

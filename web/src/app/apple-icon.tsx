@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-// Icon khi thêm web vào màn hình chính iPhone/iPad (PNG 180×180)
+// Home-screen icon when the site is added on iPhone/iPad (PNG 180×180)
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 

@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
-/** Ô chọn cách sắp xếp gọn: đổi lựa chọn thì chuyển tới URL tương ứng. */
+/** Compact sort dropdown: changing the choice navigates to the matching URL. */
 export function SortSelect({ label, value, options }: { label: string; value: string; options: { href: string; key: string; label: string }[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Làm mới phiên Supabase trên mỗi request và chuyển người chưa đăng nhập về /login.
+// Refresh the Supabase session on every request and send signed-out users to /login.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  // getClaims: tự làm mới token khi hết hạn và kiểm tra chữ ký JWT tại chỗ (nhanh hơn getUser)
+  // getClaims: refreshes an expired token and verifies the JWT signature locally (faster than getUser)
   const { data } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
   if (!data?.claims?.sub && path !== "/login") {

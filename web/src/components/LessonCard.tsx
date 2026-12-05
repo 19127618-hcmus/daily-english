@@ -7,7 +7,7 @@ import { getLang } from "@/lib/i18n-server";
 
 export type LessonStatus = "done" | "late" | "todo";
 
-/** Thẻ bài của học sinh: đã làm (dấu tích, mờ nhẹ), trễ hạn (viền đỏ), còn hạn (hiện hạn còn lại). */
+/** Student lesson card: done (check mark, slightly faded), overdue (red border), open (shows time left). */
 export async function LessonCard({ id, title, type, qcount, date, today, due, left, status, result }: {
   id: string; title: string; type: LessonType; qcount: number; date: string; today: string;
   due: string; left: number; status: LessonStatus;
@@ -21,7 +21,7 @@ export async function LessonCard({ id, title, type, qcount, date, today, due, le
   return (
     <Link href={`/student/lessons/${id}`} className={`lcard t-${t.c} st-${status}`} aria-label={`${title}, ${label}`}>
       <div className="tp">
-        <span className="pill t" style={{ background: "var(--panel)" }}>{tr(t.e, t.n)}</span>
+        <span className="pill t" style={{ background: "var(--panel)" }}>{tr(t.en, t.vi)}</span>
         {status === "done" ? (
           <div className="ic ok" aria-hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
         ) : (

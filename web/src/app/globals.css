@@ -1,7 +1,7 @@
 :root{color-scheme:light;
 --bg:#f8f6fc;--panel:#fff;--ink:#302b3b;--muted:#817b8d;--line:#eee9f4;
 --brand:#8068b4;--brand-d:#665587;--brand-s:color-mix(in srgb,var(--brand) 12%,var(--panel));
---ph:#a85e79;--ph-s:#fbe6ee;--ca:#4f73a8;--ca-s:#e6effb;--gt:#9a7432;--gt-s:#fbf1dc;
+--ph:#a85e79;--ph-s:#fbe6ee;--ca:#4f73a8;--ca-s:#e6effb;--co:#9a7432;--co-s:#fbf1dc;
 --ok:#548162;--ok-s:#e4f2e9;--bad:#b4475f;--bad-s:#fae9ed;--sun:#ffcf33;
 --sh:0 10px 30px #46366b0c;--r:18px}
 *{box-sizing:border-box;min-width:0}
@@ -19,7 +19,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid c
 .btn:disabled{opacity:.45;cursor:default}
 .card{background:var(--panel);border-radius:var(--r);padding:22px;box-shadow:var(--sh);border:1px solid var(--line)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.t-ph{--c:var(--ph);--s:var(--ph-s)}.t-ca{--c:var(--ca);--s:var(--ca-s)}.t-gt{--c:var(--gt);--s:var(--gt-s)}
+.t-ph{--c:var(--ph);--s:var(--ph-s)}.t-ca{--c:var(--ca);--s:var(--ca-s)}.t-co{--c:var(--co);--s:var(--co-s)}
 .pill.t{background:var(--s);color:var(--c)}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
@@ -42,7 +42,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid c
 .login .art svg{width:min(100%,560px);height:auto}
 .login form{align-self:center;justify-self:center;width:min(420px,100%);padding:40px 20px;display:grid;gap:14px}
 .seg{display:flex;background:var(--brand-s);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:none;border-radius:11px;padding:9px;font-weight:800;color:var(--muted);min-height:40px}.seg button.on{background:var(--panel);color:var(--brand);box-shadow:var(--sh)}
-.demo{font-size:14px;background:var(--gt-s);border-radius:14px;padding:12px 14px}
+.demo{font-size:14px;background:var(--co-s);border-radius:14px;padding:12px 14px}
 .err{color:var(--bad);font-weight:700;font-size:14px;min-height:1em}
 @media(max-width:760px){.login{grid-template-columns:1fr}.login .art{padding:16px;max-height:260px}.login .art svg{max-height:230px}}
 /* student */
@@ -81,7 +81,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid c
 .opt.pic{font-size:56px;text-align:center;min-height:110px}
 .opt.sel,.chip.sel,.mi.sel{border-color:var(--brand);background:var(--brand-s)}
 .opt.ok,.slot.ok,.chip.ok{border-color:var(--ok);background:var(--ok-s)}.opt.bad,.slot.bad,.chip.bad{border-color:var(--bad);background:var(--bad-s)}
-.say{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--gt-s);color:var(--gt);font-weight:800;border-radius:14px;padding:12px 20px;min-height:52px;margin-bottom:16px}
+.say{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--co-s);color:var(--co);font-weight:800;border-radius:14px;padding:12px 20px;min-height:52px;margin-bottom:16px}
 .sent{font-size:22px;font-weight:700;line-height:2.2}
 .sent input{width:auto;display:inline-block;min-width:70px;max-width:180px;padding:4px 10px;margin:0 4px;font-weight:800;text-align:center}
 .sent input.ok{border-color:var(--ok);background:var(--ok-s)}.sent input.bad{border-color:var(--bad);background:var(--bad-s)}
@@ -135,7 +135,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:1000px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:700}.stack td:empty{display:none}}
 @media(max-width:600px){table{font-size:13px}.match{gap:10px}}
 
-/* ---- bổ sung cho bản Next.js ---- */
+/* ---- Next.js additions ---- */
 a{color:inherit}
 .themed{background:var(--bg);color:var(--ink);min-height:100vh}
 .nav a{border:0;background:none;text-align:left;padding:11px 12px;border-radius:13px;color:var(--muted);font-weight:800;display:flex;gap:11px;align-items:center;min-height:44px;text-decoration:none}
@@ -151,7 +151,7 @@ a.lcard{text-decoration:none;color:inherit}
 .dots{display:inline-flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--brand);animation:dot 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
-/* Trạng thái bài của học sinh */
+/* Student lesson status */
 .sec .sortsel{align-self:end}
 .sortsel{position:relative;display:inline-flex;align-items:center;color:var(--brand-d)}.sortsel svg{position:absolute;left:10px;pointer-events:none}
 .sortsel select{width:auto;appearance:none;-webkit-appearance:none;font-size:14px;font-weight:700;color:var(--brand-d);background:var(--brand-s) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665587' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;border:0;border-radius:11px;padding:8px 32px;min-height:38px;cursor:pointer}@media(max-width:760px){.sortsel select{font-size:16px}}
@@ -162,7 +162,7 @@ a.lcard{text-decoration:none;color:inherit}
 .seg.sm{padding:3px;border-radius:12px}.seg.sm a{flex:none;padding:7px 12px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .seg.sm a.on{background:var(--panel);color:var(--brand-d);box-shadow:0 1px 4px #0001}
 .pill.st{font-weight:800}.pill.st.done{background:var(--ok-s);color:var(--ok)}.pill.st.late{background:var(--bad);color:#fff}
-.pill.st.soon{background:var(--gt-s);color:var(--gt)}.pill.st.todo{background:var(--brand-s);color:var(--brand-d)}
+.pill.st.soon{background:var(--co-s);color:var(--co)}.pill.st.todo{background:var(--brand-s);color:var(--brand-d)}
 .lcard.st-late{border:2px solid var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 14%,transparent),var(--sh)}
 .lcard.st-late .tp{background:color-mix(in srgb,var(--bad) 12%,var(--panel))}
 .lcard.st-done{box-shadow:none;background:color-mix(in srgb,var(--panel) 70%,var(--bg))}

@@ -20,19 +20,20 @@ export type ClassRow = {
   mode: "weekly" | "daily";
   days: number[];
   per_session: number;
-  due_days: number; // hạn làm bài: số ngày sau khi mở
+  due_days: number; // due date: number of days after a lesson opens
   theme: string | null;
   bg: string | null;
   allow_pick: boolean;
 };
 
-// Tài khoản học sinh không có email thật: tên đăng nhập được đổi thành email nội bộ.
+// Student accounts have no real email: the username is mapped to an internal email.
+// The default domain must not change: existing student accounts are stored under it.
 export const STUDENT_EMAIL_DOMAIN = process.env.STUDENT_EMAIL_DOMAIN || "hocsinh.dailyenglish.app";
 export const studentEmail = (username: string) => `${username.toLowerCase()}@${STUDENT_EMAIL_DOMAIN}`;
 
 export const getSession = cache(async () => {
   const supabase = await createClient();
-  // getClaims kiểm tra chữ ký JWT ngay tại server (khoá JWKS được cache), không gọi Auth server mỗi lần
+  // getClaims verifies the JWT signature on the server (JWKS keys are cached) instead of calling the Auth server every time
   const { data } = await supabase.auth.getClaims();
   const id = data?.claims?.sub;
   if (!id) return null;
@@ -54,7 +55,7 @@ export async function requireStudent() {
   return s;
 }
 
-/** Dùng trong Server Action: ném lỗi thay vì chuyển trang. */
+/** For Server Actions: throws instead of redirecting. */
 export async function assertTeacher() {
   const s = await getSession();
   if (!s || s.profile.role !== "teacher") throw new Error((await getTr())("Not allowed", "Không có quyền"));

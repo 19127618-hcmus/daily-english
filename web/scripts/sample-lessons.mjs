@@ -1,4 +1,4 @@
-// Bài mẫu (toàn bộ bằng tiếng Anh). Dùng cho: npm run seed-demo
+// Sample lessons. Used by: npm run seed-demo
 const yt = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 const P = (x, y) => ({ x: x / 800, y: y / 460 });
 export const LESSONS=[
@@ -29,17 +29,17 @@ export const LESSONS=[
  {type:'mcq',q:'⚽ The children are playing …',opts:['tennis','football','basketball'],ans:1},
  {type:'fill',q:'🍌🍌🍌 There are three ___ on the table.',ans:['bananas']},
  {type:'order',q:'Put the words in order',ans:'My school bag is blue'}]},
-{id:'g1',type:'giaotiep',title:'Greetings · Hello!',video:yt('greetings song for kids hello how are you'),qs:[
+{id:'g1',type:'communication',title:'Greetings · Hello!',video:yt('greetings song for kids hello how are you'),qs:[
  {type:'listen',q:'Listen and choose the right answer',say:'Good morning, class!',opts:['Good morning','Good night','Goodbye'],ans:0},
  {type:'mcq',q:'A: How are you?  B: …',opts:["I'm fine, thank you.","I'm ten.","My name is An."],ans:0},
  {type:'mcq',q:"A: What's your name?  B: …",opts:['I am nine.','My name is Lan.','Yes, I am.'],ans:1},
  {type:'order',q:'Put the words in order',ans:'Nice to meet you'}]},
-{id:'g2',type:'giaotiep',title:'At the canteen',video:yt('ordering food English for kids'),qs:[
+{id:'g2',type:'communication',title:'At the canteen',video:yt('ordering food English for kids'),qs:[
  {type:'match',q:'Match the food words to the pictures',pairs:[['rice','🍚'],['noodles','🍜'],['milk','🥛'],['chicken','🍗']]},
  {type:'mcq',q:'A: What would you like?  B: …',opts:["I'd like some noodles, please.","I like blue.","It's on the table."],ans:0},
  {type:'fill',q:'Can I ___ some water, please?',ans:['have|get']},
  {type:'order',q:'Put the words in order',ans:'I would like orange juice'}]},
-{id:'g3',type:'giaotiep',title:'Where is the library?',video:yt('asking for directions English for kids'),qs:[
+{id:'g3',type:'communication',title:'Where is the library?',video:yt('asking for directions English for kids'),qs:[
  {type:'mcq',q:'Where is the library?',opts:["It's next to the park.","It's sunny.","It's a book."],ans:0},
  {type:'fill',q:'Go ___ and turn left.',ans:['straight']},
  {type:'listen',q:'Listen and choose the right arrow',say:'Turn right',opts:['⬅️','➡️','⬆️'],ans:1}]},

@@ -1,7 +1,7 @@
 "use client";
 import { useTr } from "@/components/Lang";
 
-// Hiện ngay khi bấm chuyển trang, trong lúc server đang lấy dữ liệu
+// Shown right after navigating, while the server is loading data
 export default function Loading() {
   const tr = useTr();
   return (
