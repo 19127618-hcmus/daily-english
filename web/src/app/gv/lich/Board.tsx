@@ -9,7 +9,7 @@ type L = { id: string; title: string; type: LessonType };
 type Drag = { lid: string; from: string | null };
 type S = { lesson_id: string; open_date: string };
 type Op = { lid: string; date: string; from?: string | null; remove?: boolean };
-type Patch = Partial<Pick<ClassRow, "mode" | "days" | "per_session">>;
+type Patch = Partial<Pick<ClassRow, "mode" | "days" | "per_session" | "due_days">>;
 
 // Cập nhật lạc quan: thẻ bài hiện ngay khi thả, server lưu ở nền (lỗi thì tự quay lại như cũ).
 function applyOp(s: S[], o: Op): S[] {
@@ -101,13 +101,21 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
             </select>
             bài
           </label>
+          <label className="row small" style={{ gap: 8, fontWeight: 700 }}>
+            Hạn làm bài
+            <select value={cls.due_days ?? 7} style={{ width: "auto" }} onChange={(e) => setSchedule({ due_days: +e.target.value })}>
+              {[1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+            ngày sau khi mở
+          </label>
           <button className="btn sm" onClick={() => run(async () => { const n = await autoFill(cls.id); setMsg(n ? `Đã xếp vào ${n} buổi sắp tới` : "Không còn bài nào chưa giao"); }, "Đang xếp…", undefined, true)}>Tự xếp các bài chưa giao</button>
           <button className="btn sm ghost" onClick={() => run(() => clearFuture(cls.id), "Đã xoá các bài chưa mở", undefined, true)}>Xoá lịch sắp tới</button>
         </div>
         <p className="muted small" style={{ margin: 0 }}>
           {cls.mode === "weekly"
             ? `Bài sẽ tự mở vào các ngày ${cls.days.map((d) => WDF[d]).join(", ") || "(chưa chọn thứ)"}.`
-            : "Mỗi ngày là một cột: thả bài vào ngày nào thì bài mở đúng ngày đó. Thả vào cột Hôm nay để mở ngay."}
+            : "Mỗi ngày là một cột: thả bài vào ngày nào thì bài mở đúng ngày đó. Thả vào cột Hôm nay để mở ngay."}{" "}
+          Quá {cls.due_days ?? 7} ngày mà chưa làm thì bài hiện “Trễ hạn” (học sinh vẫn làm được).
         </p>
         {msg && <p className="small" role="status" style={{ margin: 0, fontWeight: 800, color: "var(--brand-d)" }}>{msg}</p>}
       </div>

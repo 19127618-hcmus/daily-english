@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createAdminClient } from "./supabase/admin";
 import { todayVN } from "./dates";
 import type { ClassRow, Profile } from "./auth";
@@ -48,8 +49,9 @@ export async function lessonForUser(profile: Profile, lessonId: string): Promise
   return count ? data : null;
 }
 
-export async function classOf(profile: Profile): Promise<ClassRow | null> {
+// cache: layout và trang cùng gọi trong một lần tải thì chỉ truy vấn một lần
+export const classOf = cache(async (profile: Profile): Promise<ClassRow | null> => {
   if (!profile.class_id) return null;
   const { data } = await createAdminClient().from("classes").select("*").eq("id", profile.class_id).maybeSingle<ClassRow>();
   return data;
-}
+});

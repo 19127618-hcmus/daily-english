@@ -28,12 +28,13 @@ export async function unplaceLesson(classId: string, lessonId: string, date: str
   revalidatePath("/gv", "layout");
 }
 
-export async function updateClassSchedule(classId: string, patch: { mode?: "weekly" | "daily"; days?: number[]; per_session?: number }) {
+export async function updateClassSchedule(classId: string, patch: { mode?: "weekly" | "daily"; days?: number[]; per_session?: number; due_days?: number }) {
   const { supabase } = await assertTeacher();
   const p: Record<string, unknown> = {};
   if (patch.mode === "weekly" || patch.mode === "daily") p.mode = patch.mode;
   if (Array.isArray(patch.days)) p.days = [...new Set(patch.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
   if (patch.per_session) p.per_session = Math.min(5, Math.max(1, Math.round(patch.per_session)));
+  if (patch.due_days) p.due_days = Math.min(60, Math.max(1, Math.round(patch.due_days)));
   fail((await supabase.from("classes").update(p).eq("id", classId)).error);
   revalidatePath("/gv", "layout");
 }

@@ -19,6 +19,7 @@ export type ClassRow = {
   mode: "weekly" | "daily";
   days: number[];
   per_session: number;
+  due_days: number; // hạn làm bài: số ngày sau khi mở
   theme: string | null;
   bg: string | null;
   allow_pick: boolean;

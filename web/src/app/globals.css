@@ -143,3 +143,15 @@ a.lcard{text-decoration:none;color:inherit}
 .dots{display:inline-flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--brand);animation:dot 1s infinite ease-in-out}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+/* Trạng thái bài của học sinh */
+.filters{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.filters .tabs{margin:0}
+.seg.sm{padding:3px;border-radius:12px}.seg.sm a{flex:none;padding:7px 12px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.seg.sm a.on{background:var(--panel);color:var(--brand-d);box-shadow:0 1px 4px #0001}
+.pill.st{font-weight:800}.pill.st.done{background:var(--ok-s);color:var(--ok)}.pill.st.late{background:var(--bad);color:#fff}
+.pill.st.soon{background:var(--gt-s);color:var(--gt)}.pill.st.todo{background:var(--brand-s);color:var(--brand-d)}
+.lcard.st-late{border:2px solid var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 14%,transparent),var(--sh)}
+.lcard.st-late .tp{background:color-mix(in srgb,var(--bad) 12%,var(--panel))}
+.lcard.st-done{box-shadow:none;background:color-mix(in srgb,var(--panel) 70%,var(--bg))}
+.lcard.st-done .tp{background:color-mix(in srgb,var(--s) 45%,var(--panel))}.lcard.st-done h3{color:var(--muted)}
+.lcard .tp .ic.ok{background:var(--ok)}
+.hero .stats span.late{background:var(--bad);color:#fff}

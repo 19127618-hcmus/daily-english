@@ -17,6 +17,8 @@ export const addDays = (s: string, n: number) => {
   d.setUTCDate(d.getUTCDate() + n);
   return keyD(d);
 };
+/** Số ngày từ a đến b (b - a). */
+export const diffDays = (a: string, b: string) => Math.round((parseD(b).getTime() - parseD(a).getTime()) / 864e5);
 export const weekday = (s: string) => parseD(s).getUTCDay();
 export const fmtD = (s: string) => {
   const d = parseD(s);
