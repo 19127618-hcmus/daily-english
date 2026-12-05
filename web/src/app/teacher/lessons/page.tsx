@@ -19,7 +19,7 @@ export default async function LessonBank({ searchParams }: PageProps<"/teacher/l
   return (
     <>
       <div className="top">
-        <div><h1>{tr("Lesson bank", "Ngân hàng bài")}</h1><p className="muted">{tr(`${pl(all.length, "lesson")} · each has a YouTube video and exercises`, `${all.length} bài · mỗi bài gồm video YouTube và các bài tập`)}</p></div>
+        <div><h1>{tr("Lesson bank", "Ngân hàng bài")}</h1><p className="muted">{tr(`${pl(all.length, "lesson")} · each has exercises and a video, text or PDF`, `${all.length} bài · mỗi bài gồm bài tập và video, đoạn văn hoặc PDF`)}</p></div>
         <Link className="btn" href="/teacher/lessons/new">{tr("+ New lesson", "+ Tạo bài mới")}</Link>
       </div>
       <div className="tabs">

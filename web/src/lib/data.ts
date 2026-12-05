@@ -10,6 +10,8 @@ export type LessonRow = {
   title: string;
   type: LessonType;
   video_url: string;
+  material_text: string;
+  pdf_url: string;
   questions: Question[];
   created_at?: string;
   updated_at?: string;

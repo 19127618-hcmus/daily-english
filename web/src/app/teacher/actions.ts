@@ -7,6 +7,7 @@ import { getTr } from "@/lib/i18n-server";
 import { addDays, slotDates, todayVN } from "@/lib/dates";
 import { TYPES, sanitizeQuestions, type LessonType } from "@/lib/questions";
 import { validAccent, validBg } from "@/lib/theme";
+import { PDF_BUCKET, type MaterialKind } from "@/lib/material";
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const fail = (e: { message: string } | null) => {
@@ -74,7 +75,7 @@ export async function clearFuture(classId: string) {
 }
 
 /* ---------- Lessons ---------- */
-export async function saveLesson(input: { id?: string; title: string; type: LessonType; video_url: string; questions: unknown }) {
+export async function saveLesson(input: { id?: string; title: string; type: LessonType; material: MaterialKind | null; video_url: string; material_text: string; pdf_url: string; questions: unknown }) {
   const { supabase } = await assertTeacher();
   const title = String(input.title ?? "").trim();
   if (!title) return { error: (await getTr())("Please enter a lesson title", "Cô nhập tên bài nhé") };
@@ -82,23 +83,35 @@ export async function saveLesson(input: { id?: string; title: string; type: Less
   const questions = sanitizeQuestions(input.questions);
   if (!questions.length) return { error: (await getTr())("Add at least one complete exercise", "Cần ít nhất 1 bài tập điền đủ thông tin") };
   const skipped = (Array.isArray(input.questions) ? input.questions.length : 0) - questions.length;
-  const row = { title, type: input.type, video_url: String(input.video_url ?? "").trim(), questions, updated_at: new Date().toISOString() };
-  const oldImgs = input.id ? imagePaths((await supabase.from("lessons").select("questions").eq("id", input.id).single()).data?.questions) : [];
+  // Keep only the chosen material so a lesson never shows two (see materialOf)
+  const m = input.material;
+  const pdf = m === "pdf" ? String(input.pdf_url ?? "").trim() : "";
+  if (pdf && !pdf.includes(PDF_MARK)) return { error: (await getTr())("Upload the PDF again", "Cô tải lại file PDF nhé") };
+  const row = {
+    title, type: input.type, questions, updated_at: new Date().toISOString(),
+    video_url: m === "video" ? String(input.video_url ?? "").trim() : "",
+    material_text: m === "text" ? String(input.material_text ?? "").trim().slice(0, 20000) : "",
+    pdf_url: pdf,
+  };
+  const old = input.id ? (await supabase.from("lessons").select("questions,pdf_url").eq("id", input.id).single()).data : null;
+  const oldImgs = imagePaths(old?.questions);
   const { data, error } = input.id
     ? await supabase.from("lessons").update(row).eq("id", input.id).select("id").single()
     : await supabase.from("lessons").insert(row).select("id").single();
   if (error) return { error: error.message };
   const keep = new Set(imagePaths(questions));
   await removeImages(supabase, oldImgs.filter((p) => !keep.has(p)));
+  if (old?.pdf_url && old.pdf_url !== pdf) await removePdf(supabase, old.pdf_url);
   revalidatePath("/teacher", "layout");
   return { id: data.id as string, skipped };
 }
 
 export async function deleteLesson(id: string) {
   const { supabase } = await assertTeacher();
-  const imgs = imagePaths((await supabase.from("lessons").select("questions").eq("id", id).single()).data?.questions);
+  const old = (await supabase.from("lessons").select("questions,pdf_url").eq("id", id).single()).data;
   fail((await supabase.from("lessons").delete().eq("id", id)).error);
-  await removeImages(supabase, imgs);
+  await removeImages(supabase, imagePaths(old?.questions));
+  if (old?.pdf_url) await removePdf(supabase, old.pdf_url);
   revalidatePath("/teacher", "layout");
 }
 
@@ -114,6 +127,13 @@ function imagePaths(questions: unknown): string[] {
 // Delete images no lesson uses any more from Storage (a failed delete doesn't block saving/deleting the lesson).
 async function removeImages(supabase: Awaited<ReturnType<typeof assertTeacher>>["supabase"], paths: string[]) {
   if (paths.length) await supabase.storage.from("lesson-images").remove(paths);
+}
+
+const PDF_MARK = `/storage/v1/object/public/${PDF_BUCKET}/`;
+
+// Delete a lesson PDF from Storage once no lesson points at it (a failed delete doesn't block saving).
+async function removePdf(supabase: Awaited<ReturnType<typeof assertTeacher>>["supabase"], url: string) {
+  if (url.includes(PDF_MARK)) await supabase.storage.from(PDF_BUCKET).remove([decodeURIComponent(url.split(PDF_MARK)[1])]);
 }
 
 /* ---------- Classes & students ---------- */

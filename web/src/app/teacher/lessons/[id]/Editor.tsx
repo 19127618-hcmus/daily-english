@@ -9,6 +9,7 @@ import type { LessonRow } from "@/lib/data";
 import { QT, TYPES, type LessonType, type QType, type Question, type Spot } from "@/lib/questions";
 import { parseYouTube } from "@/lib/youtube";
 import { YouTubePlayer } from "@/components/YouTubePlayer";
+import { PDF_BUCKET, PDF_MAX_BYTES, materialOf, type MaterialKind } from "@/lib/material";
 import { deleteLesson, saveLesson } from "../../actions";
 
 type Draft = {
@@ -82,7 +83,12 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [type, setType] = useState<LessonType>(initial?.type ?? "phonics");
+  const [material, setMaterial] = useState<MaterialKind | null>(initial ? materialOf(initial) : "video");
   const [video, setVideo] = useState(initial?.video_url ?? "");
+  const [text, setText] = useState(initial?.material_text ?? "");
+  const [pdf, setPdf] = useState(initial?.pdf_url ?? "");
+  const [pdfName, setPdfName] = useState("");
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [qs, setQs] = useState<Draft[]>(() => initial?.questions.map(toDraft) ?? [blank("mcq", tr)]);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -95,12 +101,32 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
 
   const save = () =>
     start(async () => {
-      const res = await saveLesson({ id: initial?.id, title, type, video_url: video, questions: qs.map(toPayload) });
+      const res = await saveLesson({ id: initial?.id, title, type, material, video_url: video, material_text: text, pdf_url: pdf, questions: qs.map(toPayload) });
       if ("error" in res) return setMsg({ ok: false, t: res.error! });
       setMsg({ ok: true, t: res.skipped ? tr(`Saved. Skipped ${pl(res.skipped, "incomplete question")}.`, `Đã lưu. Bỏ qua ${res.skipped} câu chưa điền đủ.`) : tr("Lesson saved.", "Đã lưu bài.") });
       if (!initial) router.replace(`/teacher/lessons/${res.id}`);
       else router.refresh();
     });
+
+  // The old PDF is only removed from Storage when the lesson is saved, so leaving without saving loses nothing.
+  const uploadPdf = async (file: File) => {
+    if (file.type !== "application/pdf") return setMsg({ ok: false, t: tr("Please choose a PDF file", "Cô chọn file PDF nhé") });
+    if (file.size > PDF_MAX_BYTES) return setMsg({ ok: false, t: tr("The PDF is larger than 20 MB", "File PDF lớn hơn 20 MB") });
+    setPdfBusy(true);
+    try {
+      const sb = createClient();
+      const path = `${crypto.randomUUID()}.pdf`;
+      const { error } = await sb.storage.from(PDF_BUCKET).upload(path, file, { contentType: "application/pdf" });
+      if (error) throw error;
+      setPdf(sb.storage.from(PDF_BUCKET).getPublicUrl(path).data.publicUrl);
+      setPdfName(file.name);
+      setMsg(null);
+    } catch (e) {
+      setMsg({ ok: false, t: tr("Could not upload the PDF: ", "Không tải được PDF: ") + ((e as Error).message ?? "") });
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   const upload = async (i: number, file: File) => {
     setUploading(i);
@@ -149,14 +175,46 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
             </select>
           </label>
         </div>
-        <label className="f">{tr("YouTube video link", "Link video YouTube")}<input value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>
-        <div className="small">
-          {vid ? <span style={{ color: "var(--ok)", fontWeight: 800 }}>{tr("Video found, students will watch it right here in the app", "Đã nhận video, học sinh sẽ xem ngay trong web")} (ID {vid})</span>
-            : /youtube\.com\/(results|@|c\/|channel\/|user\/)/i.test(video) ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>{tr("This is a search or channel page, not a video. Open the video you want, press Share → Copy, and paste that link.", "Đây là link trang tìm kiếm/kênh, không phải video. Mở đúng video, bấm Chia sẻ → Sao chép rồi dán link đó vào.")}</span>
-            : video ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>{tr("Video not recognised. Paste a link like youtube.com/watch?v=… or youtu.be/…", "Chưa nhận ra video. Dán link dạng youtube.com/watch?v=… hoặc youtu.be/…")}</span>
-              : <span className="muted">{tr("Upload the video to YouTube (Unlisted is fine), then paste the link here.", "Tải video lên YouTube (có thể để Không công khai) rồi dán link vào đây.")}</span>}
+        <div className="f">
+          {tr("Study material (shown next to the exercises)", "Học liệu (hiện cạnh phần bài tập)")}
+          <div className="seg" role="radiogroup" style={{ maxWidth: 520 }}>
+            {([["video", tr("YouTube video", "Video YouTube")], ["text", tr("Text", "Đoạn văn")], ["pdf", "PDF"], [null, tr("None", "Không có")]] as [MaterialKind | null, string][]).map(([k, label]) => (
+              <button key={label} type="button" role="radio" aria-checked={material === k} className={material === k ? "on" : ""} onClick={() => setMaterial(k)}>{label}</button>
+            ))}
+          </div>
         </div>
-        {parsed && <div style={{ maxWidth: 480 }}><YouTubePlayer video={parsed} title={tr("Video preview", "Xem trước video")} /></div>}
+        {material === "video" && (
+          <>
+          <label className="f">{tr("YouTube video link", "Link video YouTube")}<input value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>
+          <div className="small">
+            {vid ? <span style={{ color: "var(--ok)", fontWeight: 800 }}>{tr("Video found, students will watch it right here in the app", "Đã nhận video, học sinh sẽ xem ngay trong web")} (ID {vid})</span>
+              : /youtube\.com\/(results|@|c\/|channel\/|user\/)/i.test(video) ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>{tr("This is a search or channel page, not a video. Open the video you want, press Share → Copy, and paste that link.", "Đây là link trang tìm kiếm/kênh, không phải video. Mở đúng video, bấm Chia sẻ → Sao chép rồi dán link đó vào.")}</span>
+              : video ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>{tr("Video not recognised. Paste a link like youtube.com/watch?v=… or youtu.be/…", "Chưa nhận ra video. Dán link dạng youtube.com/watch?v=… hoặc youtu.be/…")}</span>
+                : <span className="muted">{tr("Upload the video to YouTube (Unlisted is fine), then paste the link here.", "Tải video lên YouTube (có thể để Không công khai) rồi dán link vào đây.")}</span>}
+          </div>
+          {parsed && <div style={{ maxWidth: 480 }}><YouTubePlayer video={parsed} title={tr("Video preview", "Xem trước video")} /></div>}
+          </>
+        )}
+        {material === "text" && (
+          <label className="f">
+            {tr("Reading text", "Đoạn văn cho học sinh đọc")}
+            <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={tr("Paste or type the text students read before the exercises. Leave a blank line between paragraphs.", "Dán hoặc gõ đoạn văn học sinh đọc trước khi làm bài. Cách một dòng trống giữa các đoạn.")} />
+          </label>
+        )}
+        {material === "pdf" && (
+          <>
+            <label className="f">
+              {pdfBusy ? tr("Uploading…", "Đang tải lên…") : pdf ? tr("Change PDF", "Đổi file PDF khác") : tr("Upload a PDF (up to 20 MB)", "Tải file PDF lên (tối đa 20 MB)")}
+              <input type="file" accept="application/pdf" disabled={pdfBusy} onChange={(e) => e.target.files?.[0] && uploadPdf(e.target.files[0])} />
+            </label>
+            {pdf && (
+              <div className="small">
+                <span style={{ color: "var(--ok)", fontWeight: 800 }}>{tr("PDF ready", "Đã có PDF")}{pdfName ? ` · ${pdfName}` : ""}</span>{" · "}
+                <a href={pdf} target="_blank" rel="noopener noreferrer">{tr("Open it ↗", "Mở xem ↗")}</a>
+              </div>
+            )}
+          </>
+        )}
       </div>
 
       <h2 style={{ margin: "8px 0 12px" }}>{tr("Exercises", "Bài tập")} ({qs.length})</h2>
