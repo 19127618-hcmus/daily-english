@@ -34,9 +34,11 @@ export function PdfViewer({ url, title }: { url: string; title: string }) {
     let destroy: (() => void) | undefined;
     (async () => {
       try {
-        // Loaded on demand: pdf.js is large and only PDF lessons need it
-        const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+        // Loaded on demand: pdf.js is large and only PDF lessons need it.
+        // The legacy build carries polyfills: the modern one calls brand-new APIs (Map.getOrInsert…)
+        // that iOS Safari lacks, so PDFs stayed blank on iPhones.
+        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
         const task = pdfjs.getDocument({ url });
         destroy = () => void task.destroy();
         const doc = await task.promise;
