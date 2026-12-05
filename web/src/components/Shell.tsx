@@ -1,11 +1,13 @@
 import { Logo } from "./Brand";
 import { NavLinks, type NavItem } from "./NavLinks";
 import { lookStyle, type Look } from "@/lib/theme";
+import { getTr } from "@/lib/i18n-server";
 import { signOut } from "@/app/login/actions";
 
-export function Shell({ look, nav, sub, name, account, children }: {
+export async function Shell({ look, nav, sub, name, account, children }: {
   look: Look; nav: NavItem[]; sub: string; name: string; account: string; children: React.ReactNode;
 }) {
+  const tr = await getTr();
   return (
     <div className="themed" style={lookStyle(look)}>
       <div className="app">
@@ -22,7 +24,7 @@ export function Shell({ look, nav, sub, name, account, children }: {
             <b>{name}</b>
             <span className="muted">{account}</span>
             <form action={signOut} className="row">
-              <button className="btn sm ghost">Đăng xuất</button>
+              <button className="btn sm ghost">{tr("Sign out", "Đăng xuất")}</button>
             </form>
           </div>
         </aside>

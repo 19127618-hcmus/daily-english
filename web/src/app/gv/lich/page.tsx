@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { requireTeacher, type ClassRow } from "@/lib/auth";
 import { todayVN } from "@/lib/dates";
+import { getLang, getTr } from "@/lib/i18n-server";
 import { Board } from "./Board";
 
-export const metadata = { title: "Lịch giao bài" };
+export async function generateMetadata() {
+  return { title: (await getLang()) === "vi" ? "Lịch giao bài" : "Schedule" };
+}
 
 export default async function SchedulePage({ searchParams }: PageProps<"/gv/lich">) {
-  const { supabase } = await requireTeacher();
+  const [{ supabase }, tr] = await Promise.all([requireTeacher(), getTr()]);
   const sp = await searchParams;
   const { data: classes } = await supabase.from("classes").select("*").order("name");
-  if (!classes?.length) return <div className="empty">Chưa có lớp nào. <Link href="/gv/lop">Tạo lớp trước</Link> rồi quay lại giao bài nhé.</div>;
+  if (!classes?.length) return <div className="empty">{tr("No classes yet.", "Chưa có lớp nào.")} <Link href="/gv/lop">{tr("Create a class first", "Tạo lớp trước")}</Link>{tr(", then come back to assign lessons.", " rồi quay lại giao bài nhé.")}</div>;
   const cls = (classes.find((c) => c.id === sp.lop) ?? classes[0]) as ClassRow;
   const [{ data: lessons }, { data: sched }] = await Promise.all([
     supabase.from("lessons").select("id,title,type").order("created_at"),
@@ -19,8 +22,8 @@ export default async function SchedulePage({ searchParams }: PageProps<"/gv/lich
     <>
       <div className="top">
         <div>
-          <h1>Lịch giao bài</h1>
-          <p className="muted">Kéo bài từ ngân hàng thả vào ngày muốn mở. Mỗi ngày có thể mở 1 hay nhiều bài. Bài đã mở thì không đóng lại.</p>
+          <h1>{tr("Schedule", "Lịch giao bài")}</h1>
+          <p className="muted">{tr("Drag lessons from the bank onto the day they should open. A day can open one or more lessons. Opened lessons stay open.", "Kéo bài từ ngân hàng thả vào ngày muốn mở. Mỗi ngày có thể mở 1 hay nhiều bài. Bài đã mở thì không đóng lại.")}</p>
         </div>
       </div>
       <div className="tabs">

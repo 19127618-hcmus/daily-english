@@ -32,7 +32,7 @@ Mọi tài khoản đều do giáo viên tạo trong app (hoặc bằng script),
 |---|---|
 | `/hs` | Học sinh: bài cần làm, bài đã mở, lọc theo dạng |
 | `/hs/bai/[id]` | Làm bài: video YouTube nhúng + bài tập |
-| `/hs/thanh-tich`, `/hs/giao-dien` | Sao/điểm; tự chọn màu (nếu lớp cho phép) |
+| `/hs/thanh-tich`, `/hs/cai-dat` | Sao/điểm; Cài đặt: ngôn ngữ (Anh/Việt, mặc định Anh) + tự chọn màu (nếu lớp cho phép) |
 | `/gv` | Giáo viên: tổng quan các lớp, ai chưa làm bài |
 | `/gv/lich` | Lịch giao bài kéo thả: theo thứ cố định hoặc mở từng ngày, nhiều bài/buổi, tự xếp |
 | `/gv/bai` | Ngân hàng bài, soạn bài (7 dạng bài tập, tải tranh để nối), xem thử |

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { getTr } from "./i18n-server";
 import { createClient } from "./supabase/server";
 
 export type Profile = {
@@ -56,11 +57,11 @@ export async function requireStudent() {
 /** Dùng trong Server Action: ném lỗi thay vì chuyển trang. */
 export async function assertTeacher() {
   const s = await getSession();
-  if (!s || s.profile.role !== "teacher") throw new Error("Không có quyền");
+  if (!s || s.profile.role !== "teacher") throw new Error((await getTr())("Not allowed", "Không có quyền"));
   return s;
 }
 export async function assertUser() {
   const s = await getSession();
-  if (!s) throw new Error("Chưa đăng nhập");
+  if (!s) throw new Error((await getTr())("Not signed in", "Chưa đăng nhập"));
   return s;
 }

@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { assertTeacher, studentEmail } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getTr } from "@/lib/i18n-server";
 import { addDays, slotDates, todayVN } from "@/lib/dates";
 import { sanitizeQuestions, type LessonType } from "@/lib/questions";
 import { validAccent, validBg } from "@/lib/theme";
@@ -15,7 +16,7 @@ const fail = (e: { message: string } | null) => {
 /* ---------- Lịch giao bài ---------- */
 export async function placeLesson(classId: string, lessonId: string, date: string, fromDate?: string | null) {
   const { supabase } = await assertTeacher();
-  if (!isDate(date) || (fromDate && !isDate(fromDate))) throw new Error("Ngày không hợp lệ");
+  if (!isDate(date) || (fromDate && !isDate(fromDate))) throw new Error((await getTr())("Invalid date", "Ngày không hợp lệ"));
   if (fromDate === date) return;
   fail((await supabase.from("schedule").upsert({ class_id: classId, lesson_id: lessonId, open_date: date }, { onConflict: "class_id,lesson_id,open_date", ignoreDuplicates: true })).error);
   if (fromDate) fail((await supabase.from("schedule").delete().match({ class_id: classId, lesson_id: lessonId, open_date: fromDate })).error);
@@ -43,7 +44,7 @@ export async function updateClassSchedule(classId: string, patch: { mode?: "week
 export async function autoFill(classId: string): Promise<number> {
   const { supabase } = await assertTeacher();
   const { data: cls } = await supabase.from("classes").select("mode,days,per_session").eq("id", classId).single();
-  if (!cls) throw new Error("Không tìm thấy lớp");
+  if (!cls) throw new Error((await getTr())("Class not found", "Không tìm thấy lớp"));
   const [{ data: lessons }, { data: sched }] = await Promise.all([
     supabase.from("lessons").select("id").order("created_at"),
     supabase.from("schedule").select("lesson_id,open_date").eq("class_id", classId),
@@ -76,10 +77,10 @@ export async function clearFuture(classId: string) {
 export async function saveLesson(input: { id?: string; title: string; type: LessonType; video_url: string; questions: unknown }) {
   const { supabase } = await assertTeacher();
   const title = String(input.title ?? "").trim();
-  if (!title) return { error: "Cô nhập tên bài nhé" };
-  if (!["phonics", "cambridge", "giaotiep"].includes(input.type)) return { error: "Dạng bài không hợp lệ" };
+  if (!title) return { error: (await getTr())("Please enter a lesson title", "Cô nhập tên bài nhé") };
+  if (!["phonics", "cambridge", "giaotiep"].includes(input.type)) return { error: (await getTr())("Invalid lesson type", "Dạng bài không hợp lệ") };
   const questions = sanitizeQuestions(input.questions);
-  if (!questions.length) return { error: "Cần ít nhất 1 bài tập điền đủ thông tin" };
+  if (!questions.length) return { error: (await getTr())("Add at least one complete exercise", "Cần ít nhất 1 bài tập điền đủ thông tin") };
   const skipped = (Array.isArray(input.questions) ? input.questions.length : 0) - questions.length;
   const row = { title, type: input.type, video_url: String(input.video_url ?? "").trim(), questions, updated_at: new Date().toISOString() };
   const oldImgs = input.id ? imagePaths((await supabase.from("lessons").select("questions").eq("id", input.id).single()).data?.questions) : [];
@@ -119,7 +120,7 @@ async function removeImages(supabase: Awaited<ReturnType<typeof assertTeacher>>[
 export async function createClass(name: string) {
   const { supabase } = await assertTeacher();
   const n = name.trim();
-  if (!n) throw new Error("Nhập tên lớp");
+  if (!n) throw new Error((await getTr())("Enter a class name", "Nhập tên lớp"));
   const { data, error } = await supabase.from("classes").insert({ name: n }).select("id").single();
   fail(error);
   revalidatePath("/gv", "layout");
@@ -128,7 +129,7 @@ export async function createClass(name: string) {
 
 export async function renameClass(classId: string, name: string) {
   const { supabase } = await assertTeacher();
-  if (!name.trim()) throw new Error("Nhập tên lớp");
+  if (!name.trim()) throw new Error((await getTr())("Enter a class name", "Nhập tên lớp"));
   fail((await supabase.from("classes").update({ name: name.trim() }).eq("id", classId)).error);
   revalidatePath("/gv", "layout");
 }
@@ -136,7 +137,7 @@ export async function renameClass(classId: string, name: string) {
 export async function deleteClass(classId: string) {
   const { supabase } = await assertTeacher();
   const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("class_id", classId);
-  if (count) return { error: "Lớp còn học sinh. Chuyển hoặc xoá học sinh trước." };
+  if (count) return { error: (await getTr())("This class still has students. Move or delete them first.", "Lớp còn học sinh. Chuyển hoặc xoá học sinh trước.") };
   fail((await supabase.from("classes").delete().eq("id", classId)).error);
   revalidatePath("/gv", "layout");
   return {};
@@ -145,7 +146,7 @@ export async function deleteClass(classId: string) {
 export async function setClassLook(classId: string, kind: "theme" | "bg", value: string | null) {
   const { supabase } = await assertTeacher();
   const v = value === null ? null : kind === "theme" ? validAccent(value) : validBg(value);
-  if (value !== null && !v) throw new Error("Màu không hợp lệ");
+  if (value !== null && !v) throw new Error((await getTr())("Invalid colour", "Màu không hợp lệ"));
   fail((await supabase.from("classes").update({ [kind]: v }).eq("id", classId)).error);
   revalidatePath("/gv", "layout");
 }
@@ -165,7 +166,7 @@ export async function resetStudentLooks(classId: string) {
 export async function setTeacherLook(kind: "theme" | "bg", value: string | null) {
   const { supabase, profile } = await assertTeacher();
   const v = value === null ? null : kind === "theme" ? validAccent(value) : validBg(value);
-  if (value !== null && !v) throw new Error("Màu không hợp lệ");
+  if (value !== null && !v) throw new Error((await getTr())("Invalid colour", "Màu không hợp lệ"));
   fail((await supabase.from("profiles").update({ [kind]: v }).eq("id", profile.id)).error);
   revalidatePath("/gv", "layout");
 }
@@ -177,9 +178,9 @@ const newPassword = () => String(randomInt(100000, 1000000)); // 6 chữ số, d
 export async function addStudent(classId: string, fullName: string): Promise<{ username: string; password: string } | { error: string }> {
   const { supabase } = await assertTeacher();
   const name = fullName.trim().replace(/\s+/g, " ");
-  if (!name) return { error: "Nhập họ tên học sinh" };
+  if (!name) return { error: (await getTr())("Enter the student's full name", "Nhập họ tên học sinh") };
   const { data: cls } = await supabase.from("classes").select("name").eq("id", classId).single();
-  if (!cls) return { error: "Không tìm thấy lớp" };
+  if (!cls) return { error: (await getTr())("Class not found", "Không tìm thấy lớp") };
   const base = (slugify(name.split(" ").slice(-2).join("")) || "hocsinh") + "." + (slugify(cls.name).replace(/^lop/, "") || "lop");
   const admin = createAdminClient();
   let username = base;
@@ -190,7 +191,7 @@ export async function addStudent(classId: string, fullName: string): Promise<{ u
   }
   const password = newPassword();
   const { data, error } = await admin.auth.admin.createUser({ email: studentEmail(username), password, email_confirm: true, user_metadata: { full_name: name } });
-  if (error || !data.user) return { error: error?.message ?? "Không tạo được tài khoản" };
+  if (error || !data.user) return { error: error?.message ?? (await getTr())("Could not create the account", "Không tạo được tài khoản") };
   const { error: e2 } = await admin.from("profiles").insert({ id: data.user.id, role: "student", full_name: name, username, class_id: classId });
   if (e2) {
     await admin.auth.admin.deleteUser(data.user.id);
@@ -203,7 +204,7 @@ export async function addStudent(classId: string, fullName: string): Promise<{ u
 async function studentGuard(studentId: string) {
   const { supabase } = await assertTeacher();
   const { data } = await supabase.from("profiles").select("id,role,username").eq("id", studentId).single();
-  if (!data || data.role !== "student") throw new Error("Không tìm thấy học sinh");
+  if (!data || data.role !== "student") throw new Error((await getTr())("Student not found", "Không tìm thấy học sinh"));
   return data;
 }
 

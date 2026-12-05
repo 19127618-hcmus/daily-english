@@ -6,6 +6,7 @@ import { Star } from "@/components/Brand";
 import { Icon } from "@/components/Icons";
 import { QT, fillOk, grade, isPic, norm, points, reveal, seedOf, stars, totalPoints, type AnswerState, type PublicQuestion, type Question, type Reveal } from "@/lib/questions";
 import { PARK } from "./park";
+import { useTr } from "@/components/Lang";
 
 const PC = ["#8068b4", "#c0618a", "#4f7fb8", "#c9773f", "#4f9a7a", "#5b67b8"];
 
@@ -26,6 +27,7 @@ function say(text?: string) {
 type Props = { lessonId: string; questions: PublicQuestion[]; answers: Question[]; preview?: boolean; backHref: string; backLabel: string };
 
 export function Player({ lessonId, questions, answers, preview, backHref, backLabel }: Props) {
+  const tr = useTr();
   const [i, setI] = useState(0);
   const [sts, setSts] = useState<AnswerState[]>(() => questions.map(() => ({})));
   const [rv, setRv] = useState<(Reveal | null)[]>(() => questions.map(() => null));
@@ -35,7 +37,7 @@ export function Player({ lessonId, questions, answers, preview, backHref, backLa
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
 
-  if (!questions.length) return <div className="empty">Bài này chưa có bài tập.</div>;
+  if (!questions.length) return <div className="empty">{tr("This lesson has no exercises yet.", "Bài này chưa có bài tập.")}</div>;
 
   const setSt = (s: AnswerState) => setSts((a) => a.map((x, k) => (k === i ? s : x)));
   const restart = () => {
@@ -49,22 +51,22 @@ export function Player({ lessonId, questions, answers, preview, backHref, backLa
   const retrySave = () =>
     start(async () => {
       setErr("");
-      const res = await submitLesson(lessonId, sts).catch(() => ({ error: "Mất kết nối" }));
-      if ("error" in res) setErr(`Chưa lưu được điểm (${res.error}).`);
+      const res = await submitLesson(lessonId, sts).catch(() => ({ error: tr("Connection lost", "Mất kết nối") }));
+      if ("error" in res) setErr(tr(`Your score was not saved (${res.error}).`, `Chưa lưu được điểm (${res.error}).`));
     });
 
   if (done) {
     const n = stars(done.score, done.total);
     return (
       <div className="result">
-        <h2>{n === 3 ? "Xuất sắc!" : n === 2 ? "Làm tốt lắm!" : "Cố gắng thêm nhé!"}</h2>
+        <h2>{n === 3 ? tr("Excellent!", "Xuất sắc!") : n === 2 ? tr("Well done!", "Làm tốt lắm!") : tr("Keep trying!", "Cố gắng thêm nhé!")}</h2>
         <div className="big">{[0, 1, 2].map((k) => <Star key={k} on={k < n} />)}</div>
-        <p style={{ fontSize: 20 }}>Em được <b>{done.score}/{done.total}</b> điểm</p>
-        {preview ? <p className="note">Chế độ xem thử: kết quả không được lưu.</p>
-          : pending ? <p className="note">Đang lưu điểm…</p>
-          : err ? <p className="fb bad">{err} <button className="btn sm" onClick={retrySave}>Lưu lại</button></p> : null}
+        <p style={{ fontSize: 20 }}>{tr("You got", "Em được")} <b>{done.score}/{done.total}</b> {tr("points", "điểm")}</p>
+        {preview ? <p className="note">{tr("Preview mode: results are not saved.", "Chế độ xem thử: kết quả không được lưu.")}</p>
+          : pending ? <p className="note">{tr("Saving your score…", "Đang lưu điểm…")}</p>
+          : err ? <p className="fb bad">{err} <button className="btn sm" onClick={retrySave}>{tr("Save again", "Lưu lại")}</button></p> : null}
         <div className="row" style={{ justifyContent: "center", marginTop: 16 }}>
-          <button className="btn ghost" onClick={restart}>Làm lại</button>
+          <button className="btn ghost" onClick={restart}>{tr("Try again", "Làm lại")}</button>
           <Link className="btn" href={backHref}>{backLabel}</Link>
         </div>
       </div>
@@ -90,8 +92,8 @@ export function Player({ lessonId, questions, answers, preview, backHref, backLa
     if (preview) return;
     start(async () => {
       setErr("");
-      const res = await submitLesson(lessonId, sts).catch(() => ({ error: "Mất kết nối" }));
-      if ("error" in res) setErr(`Chưa lưu được điểm (${res.error}). Em bấm "Lưu lại" nhé.`);
+      const res = await submitLesson(lessonId, sts).catch(() => ({ error: tr("Connection lost", "Mất kết nối") }));
+      if ("error" in res) setErr(tr(`Your score was not saved (${res.error}). Tap "Save again".`, `Chưa lưu được điểm (${res.error}). Em bấm "Lưu lại" nhé.`));
     });
   };
   return (
@@ -100,22 +102,22 @@ export function Player({ lessonId, questions, answers, preview, backHref, backLa
         {questions.map((_, k) => <i key={k} className={rv[k] ? "d" : k === i ? "c" : ""} />)}
       </div>
       <div className="qhead">
-        <span className="muted small"><b>Câu {i + 1}/{questions.length}</b> · {QT[q.type]}</span>
+        <span className="muted small"><b>{tr("Question", "Câu")} {i + 1}/{questions.length}</b> · {tr(...QT[q.type])}</span>
       </div>
       <div className="qt">{q.q}</div>
       <QuestionView key={i} q={q} st={st} setSt={setSt} r={r} />
       {r && (
         <div className={`fb ${got[i] === max[i] ? "ok" : "bad"}`}>
-          {got[i] === max[i] ? "Chính xác! Giỏi quá!" : `Em đúng ${got[i]}/${max[i]}. Xem đáp án đúng màu xanh nhé.`}
+          {got[i] === max[i] ? tr("Correct! Great job!", "Chính xác! Giỏi quá!") : tr(`You got ${got[i]}/${max[i]} right. The correct answers are shown in green.`, `Em đúng ${got[i]}/${max[i]}. Xem đáp án đúng màu xanh nhé.`)}
         </div>
       )}
       {err && <div className="fb bad">{err}</div>}
       <div className="qfoot">
-        <button className="btn ghost" onClick={() => setSt({})} disabled={!!r}>Làm lại câu này</button>
+        <button className="btn ghost" onClick={() => setSt({})} disabled={!!r}>{tr("Redo this question", "Làm lại câu này")}</button>
         {r ? (
-          <button className="btn" onClick={next}>{i < questions.length - 1 ? "Câu tiếp →" : "Xem kết quả"}</button>
+          <button className="btn" onClick={next}>{i < questions.length - 1 ? tr("Next →", "Câu tiếp →") : tr("See results", "Xem kết quả")}</button>
         ) : (
-          <button className="btn okb" onClick={check}>Kiểm tra</button>
+          <button className="btn okb" onClick={check}>{tr("Check", "Kiểm tra")}</button>
         )}
       </div>
     </div>
@@ -124,11 +126,12 @@ export function Player({ lessonId, questions, answers, preview, backHref, backLa
 
 type QV = { q: PublicQuestion; st: AnswerState; setSt: (s: AnswerState) => void; r: Reveal | null };
 
-function SayBtn({ text, label = "Nghe" }: { text?: string; label?: string }) {
+function SayBtn({ text, label }: { text?: string; label?: string }) {
+  const tr = useTr();
   if (!text) return null;
   return (
     <button className="say" onClick={() => say(text)}>
-      <Icon name="sound" size={22} /> {label}
+      <Icon name="sound" size={22} /> {label ?? tr("Listen", "Nghe")}
     </button>
   );
 }
@@ -170,6 +173,7 @@ function Choice({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion
 }
 
 function Fill({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, { type: "fill" }> }) {
+  const tr = useTr();
   const parts = q.q.split("___");
   const v = st.v ?? [];
   const ans = r?.type === "fill" ? r.ans : null;
@@ -182,7 +186,7 @@ function Fill({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, 
             const ok = ans ? fillOk(ans[j], v[j]) : null;
             return (
               <>
-                <input value={v[j] ?? ""} disabled={!!r} autoComplete="off" autoCapitalize="off" aria-label={`Chỗ trống ${j + 1}`}
+                <input value={v[j] ?? ""} disabled={!!r} autoComplete="off" autoCapitalize="off" aria-label={tr(`Blank ${j + 1}`, `Chỗ trống ${j + 1}`)}
                   className={ok === null ? "" : ok ? "ok" : "bad"}
                   onChange={(e) => { const n = [...v]; n[j] = e.target.value; setSt({ v: n }); }} />
                 {ans && !ok && <span className="fix">{ans[j].split("|")[0]}</span>}
@@ -196,6 +200,7 @@ function Fill({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, 
 }
 
 function Order({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, { type: "order" }> }) {
+  const tr = useTr();
   const seq = st.seq ?? [];
   const ans = r?.type === "order" ? r.ans : null;
   const ok = ans !== null && norm(seq.map((k) => q.words[k]).join(" ")) === norm(ans);
@@ -204,19 +209,20 @@ function Order({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion,
       <div className={`answer ${ans !== null ? (ok ? "ok" : "bad") : ""}`}>
         {seq.length ? seq.map((k, n) => (
           <button key={n} className="chip" disabled={!!r} onClick={() => setSt({ seq: seq.filter((_, x) => x !== n) })}>{q.words[k]}</button>
-        )) : <span className="muted">Bấm vào các từ bên dưới để ghép câu</span>}
+        )) : <span className="muted">{tr("Tap the words below to build the sentence", "Bấm vào các từ bên dưới để ghép câu")}</span>}
       </div>
       <div className="chips">
         {q.words.map((w, k) => !seq.includes(k) && (
           <button key={k} className="chip" disabled={!!r} onClick={() => setSt({ seq: [...seq, k] })}>{w}</button>
         ))}
       </div>
-      {ans !== null && !ok && <p className="fix" style={{ fontSize: 17 }}>Đáp án: {ans}</p>}
+      {ans !== null && !ok && <p className="fix" style={{ fontSize: 17 }}>{tr("Answer", "Đáp án")}: {ans}</p>}
     </>
   );
 }
 
 function Match({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, { type: "match" }> }) {
+  const tr = useTr();
   const m = (st.m ?? {}) as Record<string, number>;
   const [sel, setSel] = useState<number | null>(null);
   const perm = r?.type === "match" ? r.perm : null;
@@ -224,7 +230,7 @@ function Match({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion,
   const col = (k: number) => PC[k % PC.length];
   return (
     <>
-      <p className="muted small" style={{ marginTop: -8 }}>Bấm một từ bên trái, rồi bấm ô tương ứng bên phải.</p>
+      <p className="muted small" style={{ marginTop: -8 }}>{tr("Tap a word on the left, then tap its match on the right.", "Bấm một từ bên trái, rồi bấm ô tương ứng bên phải.")}</p>
       <div className="match">
         {q.left.map((L, li) => {
           const pos = li; // hàng thứ li: trái là từ li, phải là vị trí li trong danh sách đã trộn
@@ -251,12 +257,13 @@ function Match({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion,
           ];
         })}
       </div>
-      {r?.type === "match" && <p className="note">Đáp án: {r.pairs.map((p) => `${p[0]} – ${p[1]}`).join(" · ")}</p>}
+      {r?.type === "match" && <p className="note">{tr("Answer", "Đáp án")}: {r.pairs.map((p) => `${p[0]} – ${p[1]}`).join(" · ")}</p>}
     </>
   );
 }
 
 function Drop({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, { type: "drop" }> }) {
+  const tr = useTr();
   const m = (st.m ?? {}) as Record<string, string>;
   const [sel, setSel] = useState<string | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -276,7 +283,7 @@ function Drop({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, 
                 onDragOver={(e) => { if (!ans) { e.preventDefault(); setOver(k); } }}
                 onDragLeave={() => setOver(null)}
                 onDrop={(e) => { e.preventDefault(); setOver(null); const w = e.dataTransfer.getData("text/plain"); if (w) put(k, w); }}>
-                {v || <span className="muted small">thả vào đây</span>}
+                {v || <span className="muted small">{tr("drop here", "thả vào đây")}</span>}
               </div>
               {ans && v !== ans[k] && <span className="fix">{ans[k]}</span>}
             </div>
@@ -289,7 +296,7 @@ function Drop({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, 
             onDragStart={(e) => e.dataTransfer.setData("text/plain", w)} onClick={() => setSel(sel === w ? null : w)}>{w}</button>
         ))}
       </div>
-      {!ans && <p className="note">Kéo từ vào ô dưới hình, hoặc bấm chọn từ rồi bấm vào ô.</p>}
+      {!ans && <p className="note">{tr("Drag a word into the box under a picture, or tap a word and then tap a box.", "Kéo từ vào ô dưới hình, hoặc bấm chọn từ rồi bấm vào ô.")}</p>}
     </>
   );
 }
@@ -297,6 +304,7 @@ function Drop({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, 
 const W = 800, TOP = 76;
 
 function Lines({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion, { type: "lines" }> }) {
+  const tr = useTr();
   const m = (st.m ?? {}) as Record<string, number>;
   const H = q.h || 460;
   const n = q.names.length;
@@ -333,7 +341,7 @@ function Lines({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion,
 
   return (
     <>
-      <SayBtn text={q.say} label="Nghe bài" />
+      <SayBtn text={q.say} label={tr("Listen", "Nghe bài")} />
       <div className="lines">
         <svg ref={svg} viewBox={`0 0 ${W} ${H + TOP}`}
           onPointerDown={(e) => {
@@ -404,7 +412,7 @@ function Lines({ q, st, setSt, r }: Omit<QV, "q"> & { q: Extract<PublicQuestion,
           ))}
         </svg>
       </div>
-      {!spotOf && <p className="note">Kéo từ chấm dưới tên tới bạn trong tranh (hoặc bấm tên rồi bấm vào bạn đó). Bấm lại vào tên để nối lại.</p>}
+      {!spotOf && <p className="note">{tr("Drag from the dot under a name to the person in the picture (or tap a name, then tap the person). Tap a name again to redo it.", "Kéo từ chấm dưới tên tới bạn trong tranh (hoặc bấm tên rồi bấm vào bạn đó). Bấm lại vào tên để nối lại.")}</p>}
     </>
   );
 }

@@ -4,23 +4,26 @@ import { LessonCard } from "@/components/LessonCard";
 import { requireStudent } from "@/lib/auth";
 import { classOf, openedForClass } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getLang } from "@/lib/i18n-server";
+import { makeTr } from "@/lib/i18n";
 import { addDays, diffDays, fmtD, todayVN } from "@/lib/dates";
 import { TYPES, stars, type LessonType } from "@/lib/questions";
 import type { LessonStatus } from "@/components/LessonCard";
 
 const SORTS = [
-  ["", "Chưa làm trước"],
-  ["moi", "Mới nhất"],
-  ["cu", "Cũ nhất"],
+  ["", "To do first", "Chưa làm trước"],
+  ["moi", "Newest", "Mới nhất"],
+  ["cu", "Oldest", "Cũ nhất"],
 ] as const;
 
 export default async function StudentHome({ searchParams }: PageProps<"/hs">) {
-  const { profile, supabase } = await requireStudent();
+  const [{ profile, supabase }, lang] = await Promise.all([requireStudent(), getLang()]);
+  const tr = makeTr(lang);
   const sp = await searchParams;
   const f = typeof sp.loai === "string" && sp.loai in TYPES ? sp.loai : undefined;
   const sort = sp.sap === "moi" || sp.sap === "cu" ? sp.sap : "";
   const today = todayVN();
-  if (!profile.class_id) return <div className="empty">Em chưa được xếp vào lớp nào. Em báo cô giáo nhé!</div>;
+  if (!profile.class_id) return <div className="empty">{tr("You are not in a class yet. Please tell your teacher!", "Em chưa được xếp vào lớp nào. Em báo cô giáo nhé!")}</div>;
   const [opened, { data: results }, { data: nextRow }, cls] = await Promise.all([
     openedForClass(profile.class_id, today),
     supabase.from("results").select("lesson_id,best_score,total").eq("student_id", profile.id),
@@ -63,45 +66,45 @@ export default async function StudentHome({ searchParams }: PageProps<"/hs">) {
     const s = q.toString();
     return s ? `/hs?${s}` : "/hs";
   };
-  const tabs: [string, string][] = [["", "Tất cả"], ...Object.entries(TYPES).map(([k, v]) => [k, v.n] as [string, string])];
+  const tabs: [string, string][] = [["", tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k, tr(v.e, v.n)] as [string, string])];
 
   return (
     <>
       <section className="hero">
         <div>
-          <h1>Chào {profile.full_name}!</h1>
+          <h1>{tr("Hi", "Chào")} {profile.full_name}!</h1>
           <p>
-            {lateN ? <>Em có <b>{lateN} bài trễ hạn</b>. Làm ngay nhé!</>
-              : todoN ? <>Em có <b>{todoN} bài</b> đang chờ. Cố lên nhé!</>
-              : opened.length ? "Em đã làm hết bài rồi. Giỏi quá!" : "Cô chưa mở bài nào. Em quay lại sau nhé!"}
+            {lateN ? tr(<>You have <b>{lateN} overdue {lateN === 1 ? "lesson" : "lessons"}</b>. Do {lateN === 1 ? "it" : "them"} now!</>, <>Em có <b>{lateN} bài trễ hạn</b>. Làm ngay nhé!</>)
+              : todoN ? tr(<>You have <b>{todoN} {todoN === 1 ? "lesson" : "lessons"}</b> waiting. You can do it!</>, <>Em có <b>{todoN} bài</b> đang chờ. Cố lên nhé!</>)
+              : opened.length ? tr("You have finished every lesson. Great job!", "Em đã làm hết bài rồi. Giỏi quá!") : tr("No lessons are open yet. Come back later!", "Cô chưa mở bài nào. Em quay lại sau nhé!")}
           </p>
           <div className="stats">
-            <span>{doneN}/{opened.length} bài đã làm</span>
-            {lateN > 0 && <span className="late">{lateN} bài trễ hạn</span>}
-            <span>{starCount} ngôi sao</span>
-            {nextRow && <span>Bài mới: {fmtD(nextRow.open_date)}</span>}
+            <span>{doneN}/{opened.length} {tr("done", "bài đã làm")}</span>
+            {lateN > 0 && <span className="late">{lateN} {tr("overdue", "bài trễ hạn")}</span>}
+            <span>{starCount} {tr(starCount === 1 ? "star" : "stars", "ngôi sao")}</span>
+            {nextRow && <span>{tr("Next lesson", "Bài mới")}: {fmtD(nextRow.open_date, lang)}</span>}
           </div>
         </div>
         <Mascot />
       </section>
 
-      <div className="sec"><h2>Bài tập của em</h2><span className="muted small">Hạn làm: {dueDays} ngày sau khi mở</span></div>
+      <div className="sec"><h2>{tr("My lessons", "Bài tập của em")}</h2><span className="muted small">{tr(`Due ${dueDays} ${dueDays === 1 ? "day" : "days"} after opening`, `Hạn làm: ${dueDays} ngày sau khi mở`)}</span></div>
       <div className="filters">
-        <div className="tabs" aria-label="Dạng bài">
+        <div className="tabs" aria-label={tr("Lesson type", "Dạng bài")}>
           {tabs.map(([k, n]) => (
             <Link key={n} href={href({ loai: k })} className={(f ?? "") === k ? "on" : ""} aria-current={(f ?? "") === k ? "page" : undefined}>{n}</Link>
           ))}
         </div>
-        <div className="seg sm" aria-label="Sắp xếp">
-          {SORTS.map(([k, n]) => (
-            <Link key={k} href={href({ sap: k })} className={sort === k ? "on" : ""} aria-current={sort === k ? "true" : undefined}>{n}</Link>
+        <div className="seg sm" aria-label={tr("Sort", "Sắp xếp")}>
+          {SORTS.map(([k, en, vi]) => (
+            <Link key={k} href={href({ sap: k })} className={sort === k ? "on" : ""} aria-current={sort === k ? "true" : undefined}>{tr(en, vi)}</Link>
           ))}
         </div>
       </div>
       {list.length ? (
         <div className="grid">{list.map((o) => <LessonCard key={o.id} {...o} today={today} />)}</div>
       ) : (
-        <div className="empty">Chưa có bài nào ở mục này.</div>
+        <div className="empty">{tr("No lessons here yet.", "Chưa có bài nào ở mục này.")}</div>
       )}
     </>
   );

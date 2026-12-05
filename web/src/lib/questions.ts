@@ -52,20 +52,22 @@ export type AnswerState = {
   m?: Record<string, number | string>; // match: trái→vị trí phải; drop: thẻ→từ; lines: tên→điểm
 };
 
-export const TYPES: Record<LessonType, { n: string; c: string; l: string }> = {
-  phonics: { n: "Phonics", c: "ph", l: "P" },
-  cambridge: { n: "Cambridge", c: "ca", l: "C" },
-  giaotiep: { n: "Giao tiếp", c: "gt", l: "G" },
+// e = tên tiếng Anh, n = tên tiếng Việt
+export const TYPES: Record<LessonType, { e: string; n: string; c: string; l: string }> = {
+  phonics: { e: "Phonics", n: "Phonics", c: "ph", l: "P" },
+  cambridge: { e: "Cambridge", n: "Cambridge", c: "ca", l: "C" },
+  giaotiep: { e: "Communication", n: "Giao tiếp", c: "gt", l: "G" },
 };
 
-export const QT: Record<QType, string> = {
-  mcq: "Trắc nghiệm",
-  listen: "Nghe & chọn",
-  fill: "Điền từ",
-  match: "Nối từ",
-  order: "Sắp xếp câu",
-  drop: "Kéo từ vào hình",
-  lines: "Nghe & nối hình",
+// [tiếng Anh, tiếng Việt] — dùng: tr(...QT[type])
+export const QT: Record<QType, [string, string]> = {
+  mcq: ["Multiple choice", "Trắc nghiệm"],
+  listen: ["Listen & choose", "Nghe & chọn"],
+  fill: ["Fill in the blanks", "Điền từ"],
+  match: ["Match words", "Nối từ"],
+  order: ["Order the sentence", "Sắp xếp câu"],
+  drop: ["Drag words to pictures", "Kéo từ vào hình"],
+  lines: ["Listen & match pictures", "Nghe & nối hình"],
 };
 
 export const hash = (s: string) => {

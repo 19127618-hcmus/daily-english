@@ -1,4 +1,6 @@
 "use client";
+import { useTr } from "@/components/Lang";
+import { pl, type Tr } from "@/lib/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -26,15 +28,15 @@ type Draft = {
   exFirst?: boolean;
 };
 
-const blank = (t: QType): Draft =>
+const blank = (t: QType, tr: Tr): Draft =>
   ({
     mcq: { type: "mcq", q: "", opts: ["", "", "", ""], ans: 0 },
-    listen: { type: "listen", q: "Nghe và chọn đáp án đúng", say: "", opts: ["", "", ""], ans: 0 },
+    listen: { type: "listen", q: tr("Listen and choose the correct answer", "Nghe và chọn đáp án đúng"), say: "", opts: ["", "", ""], ans: 0 },
     fill: { type: "fill", q: "", ansT: "" },
-    match: { type: "match", q: "Nối từ với nghĩa", pairsT: "" },
-    drop: { type: "drop", q: "Kéo từ vào đúng hình", cardsT: "" },
-    order: { type: "order", q: "Sắp xếp thành câu đúng", ans: "" },
-    lines: { type: "lines", q: "Nghe và nối tên với hình. Có một ví dụ.", img: "", spots: [], say: "", exFirst: true },
+    match: { type: "match", q: tr("Match the words with their meanings", "Nối từ với nghĩa"), pairsT: "" },
+    drop: { type: "drop", q: tr("Drag the words to the right pictures", "Kéo từ vào đúng hình"), cardsT: "" },
+    order: { type: "order", q: tr("Put the words in the right order", "Sắp xếp thành câu đúng"), ans: "" },
+    lines: { type: "lines", q: tr("Listen and draw lines from the names to the people. There is one example.", "Nghe và nối tên với hình. Có một ví dụ."), img: "", spots: [], say: "", exFirst: true },
   })[t] as Draft;
 
 const toDraft = (q: Question): Draft => {
@@ -75,11 +77,12 @@ const toPayload = (d: Draft) => {
 const TYPES_ADD: QType[] = ["mcq", "listen", "fill", "match", "order", "drop", "lines"];
 
 export function Editor({ initial }: { initial: LessonRow | null }) {
+  const tr = useTr();
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [type, setType] = useState<LessonType>(initial?.type ?? "phonics");
   const [video, setVideo] = useState(initial?.video_url ?? "");
-  const [qs, setQs] = useState<Draft[]>(() => initial?.questions.map(toDraft) ?? [blank("mcq")]);
+  const [qs, setQs] = useState<Draft[]>(() => initial?.questions.map(toDraft) ?? [blank("mcq", tr)]);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [uploading, setUploading] = useState<number | null>(null);
@@ -92,7 +95,7 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
     start(async () => {
       const res = await saveLesson({ id: initial?.id, title, type, video_url: video, questions: qs.map(toPayload) });
       if ("error" in res) return setMsg({ ok: false, t: res.error! });
-      setMsg({ ok: true, t: res.skipped ? `Đã lưu. Bỏ qua ${res.skipped} câu chưa điền đủ.` : "Đã lưu bài." });
+      setMsg({ ok: true, t: res.skipped ? tr(`Saved. Skipped ${pl(res.skipped, "incomplete question")}.`, `Đã lưu. Bỏ qua ${res.skipped} câu chưa điền đủ.`) : tr("Lesson saved.", "Đã lưu bài.") });
       if (!initial) router.replace(`/gv/bai/${res.id}`);
       else router.refresh();
     });
@@ -114,7 +117,7 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
       const url = sb.storage.from("lesson-images").getPublicUrl(path).data.publicUrl;
       upd(i, { img: url, iw: dims.w, ih: dims.h, spots: [] });
     } catch (e) {
-      setMsg({ ok: false, t: "Không tải được ảnh: " + ((e as Error).message ?? "") });
+      setMsg({ ok: false, t: tr("Could not upload the picture: ", "Không tải được ảnh: ") + ((e as Error).message ?? "") });
     } finally {
       setUploading(null);
     }
@@ -124,43 +127,43 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
     <div className={pending ? "spin" : ""}>
       <div className="top">
         <div>
-          <Link className="btn sm ghost" href="/gv/bai">← Ngân hàng bài</Link>
-          <h1 style={{ marginTop: 12 }}>{initial ? "Sửa bài" : "Tạo bài mới"}</h1>
+          <Link className="btn sm ghost" href="/gv/bai">← {tr("Lesson bank", "Ngân hàng bài")}</Link>
+          <h1 style={{ marginTop: 12 }}>{initial ? tr("Edit lesson", "Sửa bài") : tr("New lesson", "Tạo bài mới")}</h1>
         </div>
         <div className="row">
-          {initial && <Link className="btn ghost" href={`/gv/bai/${initial.id}/xem-thu`}>Xem thử</Link>}
-          <button className="btn" onClick={save}>Lưu bài</button>
+          {initial && <Link className="btn ghost" href={`/gv/bai/${initial.id}/xem-thu`}>{tr("Preview", "Xem thử")}</Link>}
+          <button className="btn" onClick={save}>{tr("Save lesson", "Lưu bài")}</button>
         </div>
       </div>
       {msg && <div className={`fb ${msg.ok ? "ok" : "bad"}`} role="status" style={{ marginTop: 0, marginBottom: 16 }}>{msg.t}</div>}
 
       <div className="card" style={{ display: "grid", gap: 14, marginBottom: 18 }}>
         <div className="row">
-          <label className="f grow">Tên bài<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="vd: Âm oo ngắn và dài" /></label>
+          <label className="f grow">{tr("Title", "Tên bài")}<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr("e.g. Short and long oo", "vd: Âm oo ngắn và dài")} /></label>
           <label className="f" style={{ flex: "0 1 200px" }}>
-            Dạng bài
+            {tr("Lesson type", "Dạng bài")}
             <select value={type} onChange={(e) => setType(e.target.value as LessonType)}>
-              {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v.n}</option>)}
+              {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{tr(v.e, v.n)}</option>)}
             </select>
           </label>
         </div>
-        <label className="f">Link video YouTube<input value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>
+        <label className="f">{tr("YouTube video link", "Link video YouTube")}<input value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>
         <div className="small">
-          {vid ? <span style={{ color: "var(--ok)", fontWeight: 800 }}>Đã nhận video (ID {vid})</span>
-            : video ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>Chưa nhận ra video. Dán link dạng youtube.com/watch?v=… hoặc youtu.be/…</span>
-              : <span className="muted">Tải video lên YouTube (có thể để Không công khai) rồi dán link vào đây.</span>}
+          {vid ? <span style={{ color: "var(--ok)", fontWeight: 800 }}>{tr("Video found", "Đã nhận video")} (ID {vid})</span>
+            : video ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>{tr("Video not recognised. Paste a link like youtube.com/watch?v=… or youtu.be/…", "Chưa nhận ra video. Dán link dạng youtube.com/watch?v=… hoặc youtu.be/…")}</span>
+              : <span className="muted">{tr("Upload the video to YouTube (Unlisted is fine), then paste the link here.", "Tải video lên YouTube (có thể để Không công khai) rồi dán link vào đây.")}</span>}
         </div>
       </div>
 
-      <h2 style={{ margin: "8px 0 12px" }}>Bài tập ({qs.length})</h2>
+      <h2 style={{ margin: "8px 0 12px" }}>{tr("Exercises", "Bài tập")} ({qs.length})</h2>
       <div style={{ display: "grid", gap: 14 }}>
         {qs.map((q, i) => (
           <div className="qe card" key={i}>
             <div className="row" style={{ justifyContent: "space-between" }}>
-              <b>Câu {i + 1} · {QT[q.type]}</b>
+              <b>{tr("Question", "Câu")} {i + 1} · {tr(...QT[q.type])}</b>
               <div className="row" style={{ gap: 6 }}>
-                {i > 0 && <button className="btn sm ghost" aria-label="Chuyển lên" onClick={() => setQs((a) => { const n = [...a]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })}>↑</button>}
-                <button className="btn sm ghost" onClick={() => setQs((a) => a.filter((_, k) => k !== i))}>Xoá</button>
+                {i > 0 && <button className="btn sm ghost" aria-label={tr("Move up", "Chuyển lên")} onClick={() => setQs((a) => { const n = [...a]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; return n; })}>↑</button>}
+                <button className="btn sm ghost" onClick={() => setQs((a) => a.filter((_, k) => k !== i))}>{tr("Delete", "Xoá")}</button>
               </div>
             </div>
             <QEdit q={q} i={i} upd={upd} uploading={uploading === i} onUpload={(f) => upload(i, f)} />
@@ -169,23 +172,23 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <b>Thêm bài tập</b>
+        <b>{tr("Add exercise", "Thêm bài tập")}</b>
         <div className="chips" style={{ marginTop: 10 }}>
-          {TYPES_ADD.map((t) => <button key={t} className="btn sm ghost" onClick={() => setQs((a) => [...a, blank(t)])}>+ {QT[t]}</button>)}
+          {TYPES_ADD.map((t) => <button key={t} className="btn sm ghost" onClick={() => setQs((a) => [...a, blank(t, tr)])}>+ {tr(...QT[t])}</button>)}
         </div>
-        <p className="note">Âm thanh “Nghe” dùng giọng đọc tự động từ câu cô nhập.</p>
+        <p className="note">{tr("“Listen” audio uses automatic text-to-speech from what you type.", "Âm thanh “Nghe” dùng giọng đọc tự động từ câu cô nhập.")}</p>
       </div>
 
       {initial && (
         <div className="row" style={{ marginTop: 24 }}>
           {confirmDel ? (
             <>
-              <span className="small">Xoá bài này khỏi ngân hàng và khỏi lịch của mọi lớp? Kết quả của học sinh cũng bị xoá.</span>
-              <button className="btn sm" style={{ background: "var(--bad)" }} onClick={() => start(async () => { await deleteLesson(initial.id); router.replace("/gv/bai"); })}>Xoá hẳn</button>
-              <button className="btn sm ghost" onClick={() => setConfirmDel(false)}>Huỷ</button>
+              <span className="small">{tr("Delete this lesson from the bank and from every class schedule? Student results are deleted too.", "Xoá bài này khỏi ngân hàng và khỏi lịch của mọi lớp? Kết quả của học sinh cũng bị xoá.")}</span>
+              <button className="btn sm" style={{ background: "var(--bad)" }} onClick={() => start(async () => { await deleteLesson(initial.id); router.replace("/gv/bai"); })}>{tr("Delete", "Xoá hẳn")}</button>
+              <button className="btn sm ghost" onClick={() => setConfirmDel(false)}>{tr("Cancel", "Huỷ")}</button>
             </>
           ) : (
-            <button className="btn sm ghost" onClick={() => setConfirmDel(true)}>Xoá bài</button>
+            <button className="btn sm ghost" onClick={() => setConfirmDel(true)}>{tr("Delete lesson", "Xoá bài")}</button>
           )}
         </div>
       )}
@@ -194,6 +197,7 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
 }
 
 function QEdit({ q, i, upd, uploading, onUpload }: { q: Draft; i: number; upd: (i: number, p: Partial<Draft>) => void; uploading: boolean; onUpload: (f: File) => void }) {
+  const tr = useTr();
   const field = (k: keyof Draft, label: string, ph = "") => (
     <label className="f">{label}<input value={String(q[k] ?? "")} placeholder={ph} onChange={(e) => upd(i, { [k]: e.target.value })} /></label>
   );
@@ -205,39 +209,39 @@ function QEdit({ q, i, upd, uploading, onUpload }: { q: Draft; i: number; upd: (
     case "listen":
       return (
         <>
-          {q.type === "listen" && field("say", "Câu/từ sẽ đọc to", "vd: elephant")}
-          {field("q", "Câu hỏi", "vd: What colour is the sky?")}
+          {q.type === "listen" && field("say", tr("Word/sentence read aloud", "Câu/từ sẽ đọc to"), tr("e.g. elephant", "vd: elephant"))}
+          {field("q", tr("Question", "Câu hỏi"), tr("e.g. What colour is the sky?", "vd: What colour is the sky?"))}
           <div className="grid" style={{ gap: 10, gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))" }}>
             {(q.opts ?? []).map((o, k) => (
               <label key={k} className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
-                <input type="radio" name={`ans${i}`} checked={q.ans === k} onChange={() => upd(i, { ans: k })} style={{ width: 22, height: 22, flex: "none" }} aria-label={`Đáp án đúng là lựa chọn ${k + 1}`} />
-                <input value={o} placeholder={`Lựa chọn ${k + 1} (chữ hoặc emoji)`} onChange={(e) => upd(i, { opts: (q.opts ?? []).map((x, j) => (j === k ? e.target.value : x)) })} />
+                <input type="radio" name={`ans${i}`} checked={q.ans === k} onChange={() => upd(i, { ans: k })} style={{ width: 22, height: 22, flex: "none" }} aria-label={tr(`Option ${k + 1} is correct`, `Đáp án đúng là lựa chọn ${k + 1}`)} />
+                <input value={o} placeholder={tr(`Option ${k + 1} (text or emoji)`, `Lựa chọn ${k + 1} (chữ hoặc emoji)`)} onChange={(e) => upd(i, { opts: (q.opts ?? []).map((x, j) => (j === k ? e.target.value : x)) })} />
               </label>
             ))}
           </div>
-          <span className="note" style={{ margin: 0 }}>Chấm tròn = đáp án đúng.</span>
+          <span className="note" style={{ margin: 0 }}>{tr("Selected dot = correct answer.", "Chấm tròn = đáp án đúng.")}</span>
         </>
       );
     case "fill":
-      return (<>{field("q", "Câu có chỗ trống (gõ ___ cho mỗi chỗ trống)", "vd: She ___ a cat.")}{field("ansT", "Đáp án, cách nhau bằng dấu phẩy; nhiều đáp án đúng thì dùng |", "vd: has")}</>);
+      return (<>{field("q", tr("Sentence with blanks (type ___ for each blank)", "Câu có chỗ trống (gõ ___ cho mỗi chỗ trống)"), tr("e.g. She ___ a cat.", "vd: She ___ a cat."))}{field("ansT", tr("Answers, separated by commas; use | for several correct answers", "Đáp án, cách nhau bằng dấu phẩy; nhiều đáp án đúng thì dùng |"), tr("e.g. has", "vd: has"))}</>);
     case "match":
-      return (<>{field("q", "Yêu cầu")}{area("pairsT", "Mỗi dòng một cặp: từ = nghĩa (hoặc emoji)", "cat = con mèo\ndog = 🐶")}</>);
+      return (<>{field("q", tr("Instructions", "Yêu cầu"))}{area("pairsT", tr("One pair per line: word = meaning (or emoji)", "Mỗi dòng một cặp: từ = nghĩa (hoặc emoji)"), tr("cat = 🐱\ndog = 🐶", "cat = con mèo\ndog = 🐶"))}</>);
     case "drop":
-      return (<>{field("q", "Yêu cầu")}{area("cardsT", "Mỗi dòng: hình (emoji) = từ đúng", "🐘 = elephant\n🦒 = giraffe")}</>);
+      return (<>{field("q", tr("Instructions", "Yêu cầu"))}{area("cardsT", tr("One per line: picture (emoji) = correct word", "Mỗi dòng: hình (emoji) = từ đúng"), "🐘 = elephant\n🦒 = giraffe")}</>);
     case "order":
-      return (<>{field("q", "Yêu cầu")}{field("ans", "Câu đúng (học sinh sẽ thấy các từ bị xáo trộn)", "vd: I like apples")}</>);
+      return (<>{field("q", tr("Instructions", "Yêu cầu"))}{field("ans", tr("Correct sentence (students see the words shuffled)", "Câu đúng (học sinh sẽ thấy các từ bị xáo trộn)"), tr("e.g. I like apples", "vd: I like apples"))}</>);
     case "lines": {
       const spots = q.spots ?? [];
       return (
         <>
-          {field("q", "Yêu cầu")}
-          {area("say", "Lời đọc bài nghe", "vd: Look at the girl with the kite. That's May…", 3)}
+          {field("q", tr("Instructions", "Yêu cầu"))}
+          {area("say", tr("Listening script", "Lời đọc bài nghe"), tr("e.g. Look at the girl with the kite. That's May…", "vd: Look at the girl with the kite. That's May…"), 3)}
           {q.scene === "park" ? (
-            <p className="note">Bài này dùng tranh công viên có sẵn.</p>
+            <p className="note">{tr("This exercise uses the built-in park picture.", "Bài này dùng tranh công viên có sẵn.")}</p>
           ) : (
             <>
               <label className="f">
-                {uploading ? "Đang tải ảnh lên…" : q.img ? "Đổi tranh khác" : "Tải tranh lên"}
+                {uploading ? tr("Uploading…", "Đang tải ảnh lên…") : q.img ? tr("Change picture", "Đổi tranh khác") : tr("Upload picture", "Tải tranh lên")}
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
               </label>
               {q.img && (
@@ -247,10 +251,10 @@ function QEdit({ q, i, upd, uploading, onUpload }: { q: Draft; i: number; upd: (
                     upd(i, { spots: [...spots, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, a: "" }] });
                   }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={q.img} alt="Tranh bài tập" />
+                    <img src={q.img} alt={tr("Exercise picture", "Tranh bài tập")} />
                     {spots.map((s, j) => <i key={j} style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%` }}>{j + 1}</i>)}
                   </div>
-                  <p className="note" style={{ margin: 0 }}>Bấm vào tranh để đặt điểm nối. Mỗi điểm gõ tên tương ứng (để trống = điểm gây nhiễu).</p>
+                  <p className="note" style={{ margin: 0 }}>{tr("Click the picture to add a point. Type the matching name for each point (leave empty for a distractor).", "Bấm vào tranh để đặt điểm nối. Mỗi điểm gõ tên tương ứng (để trống = điểm gây nhiễu).")}</p>
                 </>
               )}
             </>
@@ -259,14 +263,14 @@ function QEdit({ q, i, upd, uploading, onUpload }: { q: Draft; i: number; upd: (
             {spots.map((s, j) => (
               <div key={j} className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
                 <b style={{ width: 26 }}>{j + 1}</b>
-                <input value={s.a} placeholder="Tên (vd: Lucy)" onChange={(e) => upd(i, { spots: spots.map((x, k) => (k === j ? { ...x, a: e.target.value } : x)) })} />
-                <button className="btn sm ghost" aria-label="Xoá điểm" onClick={() => upd(i, { spots: spots.filter((_, k) => k !== j) })}>×</button>
+                <input value={s.a} placeholder={tr("Name (e.g. Lucy)", "Tên (vd: Lucy)")} onChange={(e) => upd(i, { spots: spots.map((x, k) => (k === j ? { ...x, a: e.target.value } : x)) })} />
+                <button className="btn sm ghost" aria-label={tr("Delete point", "Xoá điểm")} onClick={() => upd(i, { spots: spots.filter((_, k) => k !== j) })}>×</button>
               </div>
             ))}
           </div>
           <label className="row small" style={{ gap: 8, fontWeight: 700 }}>
             <input type="checkbox" checked={!!q.exFirst} onChange={(e) => upd(i, { exFirst: e.target.checked })} style={{ width: 20, height: 20 }} />
-            Tên đầu tiên là ví dụ (đã nối sẵn)
+            {tr("The first name is the example (already matched)", "Tên đầu tiên là ví dụ (đã nối sẵn)")}
           </label>
         </>
       );

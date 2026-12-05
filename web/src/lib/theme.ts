@@ -1,24 +1,24 @@
 import type { CSSProperties } from "react";
 
 // Màu chủ đạo. "lav" là đúng tone demo của khách.
-export const ACC: Record<string, { n: string; b: string; d: string }> = {
-  lav: { n: "Tím lavender", b: "#8068b4", d: "#665587" },
-  ocean: { n: "Xanh biển", b: "#4f7fb8", d: "#3a6396" },
-  mint: { n: "Xanh bạc hà", b: "#4f9a7a", d: "#3b7a5f" },
-  candy: { n: "Hồng kẹo", b: "#c0618a", d: "#9c4a6e" },
-  sunset: { n: "Cam đào", b: "#c9773f", d: "#a35d2c" },
-  berry: { n: "Việt quất", b: "#5b67b8", d: "#454f96" },
+export const ACC: Record<string, { e: string; n: string; b: string; d: string }> = {
+  lav: { e: "Lavender", n: "Tím lavender", b: "#8068b4", d: "#665587" },
+  ocean: { e: "Ocean", n: "Xanh biển", b: "#4f7fb8", d: "#3a6396" },
+  mint: { e: "Mint", n: "Xanh bạc hà", b: "#4f9a7a", d: "#3b7a5f" },
+  candy: { e: "Candy pink", n: "Hồng kẹo", b: "#c0618a", d: "#9c4a6e" },
+  sunset: { e: "Peach orange", n: "Cam đào", b: "#c9773f", d: "#a35d2c" },
+  berry: { e: "Blueberry", n: "Việt quất", b: "#5b67b8", d: "#454f96" },
 };
 
 // Màu nền. "demo" là nền của demo khách. Có thể lưu mã #rrggbb tự chọn.
-export const BGS: Record<string, { n: string; c: string }> = {
-  demo: { n: "Tím nhạt", c: "#f8f6fc" },
-  white: { n: "Trắng", c: "#ffffff" },
-  sky: { n: "Xanh trời", c: "#eef5fd" },
-  leaf: { n: "Xanh lá nhạt", c: "#eef8f2" },
-  peach: { n: "Hồng đào", c: "#fdf1ee" },
-  cream: { n: "Kem", c: "#fbf6e8" },
-  night: { n: "Tối", c: "#17131f" },
+export const BGS: Record<string, { e: string; n: string; c: string }> = {
+  demo: { e: "Soft lilac", n: "Tím nhạt", c: "#f8f6fc" },
+  white: { e: "White", n: "Trắng", c: "#ffffff" },
+  sky: { e: "Sky", n: "Xanh trời", c: "#eef5fd" },
+  leaf: { e: "Soft green", n: "Xanh lá nhạt", c: "#eef8f2" },
+  peach: { e: "Peach", n: "Hồng đào", c: "#fdf1ee" },
+  cream: { e: "Cream", n: "Kem", c: "#fbf6e8" },
+  night: { e: "Dark", n: "Tối", c: "#17131f" },
 };
 
 export const hexOk = (h: unknown): h is string => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h);

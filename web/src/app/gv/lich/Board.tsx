@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import type { ClassRow } from "@/lib/auth";
-import { WD, WDF, addDays, fmtD, shortD, slotDates, weekday } from "@/lib/dates";
+import { addDays, fmtD, shortD, slotDates, wd, wdf, weekday } from "@/lib/dates";
+import { pl } from "@/lib/i18n";
+import { useLang, useTr } from "@/components/Lang";
 import { TYPES, type LessonType } from "@/lib/questions";
 import { autoFill, clearFuture, placeLesson, unplaceLesson, updateClassSchedule } from "../actions";
 
@@ -21,6 +23,9 @@ function applyOp(s: S[], o: Op): S[] {
 }
 
 export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { cls: ClassRow; lessons: L[]; sched: S[]; today: string }) {
+  const lang = useLang();
+  const tr = useTr();
+  const WD = wd(lang), WDF = wdf(lang);
   const [pending, start] = useTransition();
   const [heavy, setHeavy] = useState(false); // thao tác không thể hiện trước (tự xếp, xoá lịch) thì làm mờ bảng
   const [sched, addOp] = useOptimistic(serverSched, applyOp);
@@ -60,26 +65,26 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
       try {
         await fn();
       } catch (e) {
-        setMsg("Chưa lưu được: " + (e as Error).message);
+        setMsg(tr("Not saved: ", "Chưa lưu được: ") + (e as Error).message);
       } finally {
         setHeavy(false);
       }
     });
   const place = (date: string, lid: string, fromDate: string | null) => {
     if (fromDate === date) return;
-    run(() => placeLesson(cls.id, lid, date, fromDate), date <= today ? `Đã mở “${LM.get(lid)?.title}” cho học sinh` : `Bài sẽ mở vào ${fmtD(date)}`, () => addOp({ lid, date, from: fromDate }));
+    run(() => placeLesson(cls.id, lid, date, fromDate), date <= today ? tr(`Opened “${LM.get(lid)?.title}” for students`, `Đã mở “${LM.get(lid)?.title}” cho học sinh`) : tr(`Lesson will open on ${fmtD(date, lang)}`, `Bài sẽ mở vào ${fmtD(date, lang)}`), () => addOp({ lid, date, from: fromDate }));
   };
   const setSchedule = (p: Patch) => run(() => updateClassSchedule(cls.id, p), undefined, () => patchCls(p));
 
-  const tabs: [LessonType | "all", string][] = [["all", "Tất cả"], ...Object.entries(TYPES).map(([k, v]) => [k as LessonType, v.n] as [LessonType, string])];
+  const tabs: [LessonType | "all", string][] = [["all", tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k as LessonType, tr(v.e, v.n)] as [LessonType, string])];
 
   return (
     <div className={pending && heavy ? "spin" : ""}>
       <div className="card" style={{ display: "grid", gap: 14, marginBottom: 18 }}>
         <div className="row">
           <div className="seg" style={{ flex: "0 1 380px" }}>
-            <button className={cls.mode === "weekly" ? "on" : ""} onClick={() => setSchedule({ mode: "weekly", days: cls.days.length ? cls.days : [1, 3, 5] })}>Theo thứ cố định</button>
-            <button className={cls.mode === "daily" ? "on" : ""} onClick={() => setSchedule({ mode: "daily" })}>Mở từng ngày</button>
+            <button className={cls.mode === "weekly" ? "on" : ""} onClick={() => setSchedule({ mode: "weekly", days: cls.days.length ? cls.days : [1, 3, 5] })}>{tr("Fixed weekdays", "Theo thứ cố định")}</button>
+            <button className={cls.mode === "daily" ? "on" : ""} onClick={() => setSchedule({ mode: "daily" })}>{tr("Day by day", "Mở từng ngày")}</button>
           </div>
           {cls.mode === "weekly" && (
             <div className="days">
@@ -95,34 +100,34 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
         </div>
         <div className="row">
           <label className="row small" style={{ gap: 8, fontWeight: 700 }}>
-            Mỗi buổi mở
+            {tr("Open", "Mỗi buổi mở")}
             <select value={cls.per_session} style={{ width: "auto" }} onChange={(e) => setSchedule({ per_session: +e.target.value })}>
               {[1, 2, 3].map((n) => <option key={n}>{n}</option>)}
             </select>
-            bài
+            {tr("per session", "bài")}
           </label>
           <label className="row small" style={{ gap: 8, fontWeight: 700 }}>
-            Hạn làm bài
+            {tr("Due", "Hạn làm bài")}
             <select value={cls.due_days ?? 7} style={{ width: "auto" }} onChange={(e) => setSchedule({ due_days: +e.target.value })}>
               {[1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
-            ngày sau khi mở
+            {tr("days after opening", "ngày sau khi mở")}
           </label>
-          <button className="btn sm" onClick={() => run(async () => { const n = await autoFill(cls.id); setMsg(n ? `Đã xếp vào ${n} buổi sắp tới` : "Không còn bài nào chưa giao"); }, "Đang xếp…", undefined, true)}>Tự xếp các bài chưa giao</button>
-          <button className="btn sm ghost" onClick={() => run(() => clearFuture(cls.id), "Đã xoá các bài chưa mở", undefined, true)}>Xoá lịch sắp tới</button>
+          <button className="btn sm" onClick={() => run(async () => { const n = await autoFill(cls.id); setMsg(n ? tr(`Placed into the next ${pl(n, "session")}`, `Đã xếp vào ${n} buổi sắp tới`) : tr("No unassigned lessons left", "Không còn bài nào chưa giao")); }, tr("Placing…", "Đang xếp…"), undefined, true)}>{tr("Auto-place unassigned lessons", "Tự xếp các bài chưa giao")}</button>
+          <button className="btn sm ghost" onClick={() => run(() => clearFuture(cls.id), tr("Removed lessons that weren't open yet", "Đã xoá các bài chưa mở"), undefined, true)}>{tr("Clear upcoming schedule", "Xoá lịch sắp tới")}</button>
         </div>
         <p className="muted small" style={{ margin: 0 }}>
           {cls.mode === "weekly"
-            ? `Bài sẽ tự mở vào các ngày ${cls.days.map((d) => WDF[d]).join(", ") || "(chưa chọn thứ)"}.`
-            : "Mỗi ngày là một cột: thả bài vào ngày nào thì bài mở đúng ngày đó. Thả vào cột Hôm nay để mở ngay."}{" "}
-          Quá {cls.due_days ?? 7} ngày mà chưa làm thì bài hiện “Trễ hạn” (học sinh vẫn làm được).
+            ? tr(`Lessons open automatically on ${cls.days.map((d) => WDF[d]).join(", ") || "(no days chosen)"}.`, `Bài sẽ tự mở vào các ngày ${cls.days.map((d) => WDF[d]).join(", ") || "(chưa chọn thứ)"}.`)
+            : tr("Each day is a column: drop a lesson on a day and it opens that day. Drop it on Today to open it now.", "Mỗi ngày là một cột: thả bài vào ngày nào thì bài mở đúng ngày đó. Thả vào cột Hôm nay để mở ngay.")}{" "}
+          {tr(`Lessons not done within ${pl(cls.due_days ?? 7, "day")} show as “Overdue” (students can still do them).`, `Quá ${cls.due_days ?? 7} ngày mà chưa làm thì bài hiện “Trễ hạn” (học sinh vẫn làm được).`)}
         </p>
         {msg && <p className="small" role="status" style={{ margin: 0, fontWeight: 800, color: "var(--brand-d)" }}>{msg}</p>}
       </div>
 
       <div className="board">
         <div className="card" style={{ padding: 16 }}>
-          <h3>Ngân hàng bài</h3>
+          <h3>{tr("Lesson bank", "Ngân hàng bài")}</h3>
           <div className="tabs" style={{ margin: "10px 0" }}>
             {tabs.map(([k, n]) => (
               <button key={k} className={filter === k ? "on" : ""} onClick={() => setFilter(k)} style={{ minHeight: 34, padding: "3px 11px", fontSize: 14 }}>{n}</button>
@@ -134,16 +139,16 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
                 onDragStart={(e) => { drag.current = { lid: l.id, from: null }; e.dataTransfer.setData("text/plain", l.id); }}
                 onClick={() => setPick(pick === l.id ? null : l.id)}>
                 <i />
-                <span><b>{l.title}</b><small>{TYPES[l.type].n} · {used.get(l.id) ? `đã giao ${used.get(l.id)} lần` : "chưa giao"}</small></span>
+                <span><b>{l.title}</b><small>{tr(TYPES[l.type].e, TYPES[l.type].n)} · {used.get(l.id) ? tr(`assigned ${used.get(l.id) === 1 ? "once" : `${used.get(l.id)} times`}`, `đã giao ${used.get(l.id)} lần`) : tr("not assigned", "chưa giao")}</small></span>
               </button>
             ))}
-            {!lessons.length && <div className="empty">Chưa có bài nào.</div>}
+            {!lessons.length && <div className="empty">{tr("No lessons yet.", "Chưa có bài nào.")}</div>}
           </div>
-          <p className="note">{pick ? "Đã chọn bài. Bấm vào một ngày để thả." : "Trên điện thoại: bấm chọn bài, rồi bấm vào ngày."}</p>
+          <p className="note">{pick ? tr("Lesson selected. Tap a day to drop it.", "Đã chọn bài. Bấm vào một ngày để thả.") : tr("On a phone: tap a lesson, then tap a day.", "Trên điện thoại: bấm chọn bài, rồi bấm vào ngày.")}</p>
         </div>
 
         <div style={{ minWidth: 0 }}>
-          {older > 0 && <p className="muted small">Trước đó đã mở {older} bài.</p>}
+          {older > 0 && <p className="muted small">{tr(`${pl(older, "lesson")} opened earlier.`, `Trước đó đã mở ${older} bài.`)}</p>}
           <div className="cols" ref={cols}>
             {dates.map((d) => {
               const on = cls.mode === "daily" || cls.days.includes(weekday(d));
@@ -154,14 +159,14 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
                   onDrop={(e) => { e.preventDefault(); setOver(null); const g = drag.current; drag.current = null; if (g) place(d, g.lid, g.from); }}>
                   <header>
                     <b>{WDF[weekday(d)]}</b>
-                    <span className="small muted">{shortD(d)}</span>{" "}
-                    {d === today ? <span className="pill" style={{ background: "var(--brand)", color: "#fff" }}>Hôm nay</span>
-                      : d < today ? <span className="pill" style={{ background: "var(--ok-s)", color: "var(--ok)" }}>Đã mở</span> : null}
-                    {!on && <> <span className="pill" style={{ background: "var(--gt-s)", color: "var(--gt)" }}>Ngoài lịch</span></>}
+                    <span className="small muted">{shortD(d, lang)}</span>{" "}
+                    {d === today ? <span className="pill" style={{ background: "var(--brand)", color: "#fff" }}>{tr("Today", "Hôm nay")}</span>
+                      : d < today ? <span className="pill" style={{ background: "var(--ok-s)", color: "var(--ok)" }}>{tr("Opened", "Đã mở")}</span> : null}
+                    {!on && <> <span className="pill" style={{ background: "var(--gt-s)", color: "var(--gt)" }}>{tr("Off schedule", "Ngoài lịch")}</span></>}
                   </header>
                   <div className="dz" onClick={(e) => {
                     if ((e.target as Element).closest(".lc")) return;
-                    if (pick) { const id = pick; setPick(null); place(d, id, null); } else setMsg("Kéo một bài vào đây, hoặc bấm chọn bài trước");
+                    if (pick) { const id = pick; setPick(null); place(d, id, null); } else setMsg(tr("Drag a lesson here, or tap a lesson first", "Kéo một bài vào đây, hoặc bấm chọn bài trước"));
                   }}>
                     {(byDate.get(d) ?? []).map((id) => {
                       const l = LM.get(id);
@@ -169,11 +174,11 @@ export function Board({ cls: serverCls, lessons, sched: serverSched, today }: { 
                       return (
                         <div key={id} className={`lc t-${TYPES[l.type].c}`} draggable onDragStart={(e) => { drag.current = { lid: id, from: d }; e.dataTransfer.setData("text/plain", id); }}>
                           <span>{l.title}</span>
-                          <button aria-label="Bỏ bài" onClick={() => run(() => unplaceLesson(cls.id, id, d), undefined, () => addOp({ lid: id, date: d, remove: true }))}>×</button>
+                          <button aria-label={tr("Remove lesson", "Bỏ bài")} onClick={() => run(() => unplaceLesson(cls.id, id, d), undefined, () => addOp({ lid: id, date: d, remove: true }))}>×</button>
                         </div>
                       );
                     })}
-                    <div className="hint">{d < today ? "Thả để mở bù" : "Thả bài vào đây"}</div>
+                    <div className="hint">{d < today ? tr("Drop to open late", "Thả để mở bù") : tr("Drop a lesson here", "Thả bài vào đây")}</div>
                   </div>
                 </div>
               );
