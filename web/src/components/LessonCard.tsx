@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Stars } from "./Brand";
+import { Icon } from "./Icons";
 import { TYPES, stars, type LessonType } from "@/lib/questions";
 import { fmtD } from "@/lib/dates";
 import { makeTr } from "@/lib/i18n";
@@ -25,7 +26,7 @@ export async function LessonCard({ id, title, type, qcount, date, today, due, le
         {status === "done" ? (
           <div className="ic ok" aria-hidden><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
         ) : (
-          <div className="ic">{t.l}</div>
+          <div className="ic" aria-hidden><Icon name={t.icon} size={26} /></div>
         )}
       </div>
       <div className="bd">

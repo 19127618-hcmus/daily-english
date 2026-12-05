@@ -53,10 +53,11 @@ export type AnswerState = {
 };
 
 // en = English name, vi = Vietnamese name
-export const TYPES: Record<LessonType, { en: string; vi: string; c: string; l: string }> = {
-  phonics: { en: "Phonics", vi: "Phonics", c: "ph", l: "P" },
-  cambridge: { en: "Cambridge", vi: "Cambridge", c: "ca", l: "C" },
-  communication: { en: "Communication", vi: "Giao tiếp", c: "co", l: "S" },
+// icon: a name from components/Icons, shown on lesson cards
+export const TYPES: Record<LessonType, { en: string; vi: string; c: string; icon: string }> = {
+  phonics: { en: "Phonics", vi: "Phonics", c: "ph", icon: "letters" },
+  cambridge: { en: "Cambridge", vi: "Cambridge", c: "ca", icon: "cap" },
+  communication: { en: "Communication", vi: "Giao tiếp", c: "co", icon: "chat" },
 };
 
 // [English, Vietnamese] — usage: tr(...QT[type])
