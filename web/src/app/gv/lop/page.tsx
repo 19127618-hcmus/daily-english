@@ -51,7 +51,7 @@ export default async function ClassesPage({ searchParams }: PageProps<"/gv/lop">
     <>
       {header}
       <div className="tabs">
-        {classes.map((x) => <Link key={x.id} href={`/gv/lop?lop=${x.id}`} className={x.id === c.id ? "on" : ""}>{x.name}&nbsp;<span className="muted">{counts.get(x.id) ?? 0}</span></Link>)}
+        {classes.map((x) => <Link key={x.id} href={`/gv/lop?lop=${x.id}`} className={x.id === c.id ? "on" : ""}>{x.name}<span className="count" aria-label={tr("students", "học sinh")}>{counts.get(x.id) ?? 0}</span></Link>)}
       </div>
 
       {/* key: đổi lớp thì làm mới trạng thái các ô nhập/menu */}
