@@ -30,3 +30,19 @@ export function LangSwitch() {
     </div>
   );
 }
+
+/** Compact EN/VI toggle (on public pages). */
+export function LangToggle() {
+  const lang = useLang();
+  const [pending, start] = useTransition();
+  return (
+    <div className={`seg sm ${pending ? "spin" : ""}`} role="radiogroup" aria-label="Language">
+      {OPTS.map(([k, label, code]) => (
+        <button key={k} role="radio" aria-checked={lang === k} aria-label={label} className={lang === k ? "on" : ""} lang={k}
+          onClick={() => lang !== k && start(() => setLang(k))}>
+          {code}
+        </button>
+      ))}
+    </div>
+  );
+}

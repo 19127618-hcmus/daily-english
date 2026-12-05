@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo, Mascot } from "@/components/Brand";
 import { getSession } from "@/lib/auth";
@@ -39,13 +40,13 @@ export default async function LoginPage() {
           </svg>
         </div>
         <div style={{ alignSelf: "center", justifySelf: "center", width: "min(420px,100%)", padding: "40px 20px", display: "grid", gap: 14 }}>
-          <div className="row">
+          <Link href="/" className="row" style={{ textDecoration: "none" }}>
             <Logo />
             <div>
               <h2>Daily English</h2>
               <span className="muted small">{tr("Learn English every day", "Học tiếng Anh mỗi ngày")}</span>
             </div>
-          </div>
+          </Link>
           <h1 style={{ marginTop: 12 }}>{tr("Welcome!", "Chào mừng em!")}</h1>
           <LoginForm />
         </div>
