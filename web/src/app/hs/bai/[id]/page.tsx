@@ -1,0 +1,12 @@
+import { notFound } from "next/navigation";
+import { LessonView } from "@/components/LessonView";
+import { requireStudent } from "@/lib/auth";
+import { lessonForUser } from "@/lib/data";
+
+export default async function StudentLesson({ params }: PageProps<"/hs/bai/[id]">) {
+  const { id } = await params;
+  const { profile } = await requireStudent();
+  const lesson = await lessonForUser(profile, id);
+  if (!lesson) notFound();
+  return <LessonView lesson={lesson} backHref="/hs" backLabel="Về trang chủ" />;
+}

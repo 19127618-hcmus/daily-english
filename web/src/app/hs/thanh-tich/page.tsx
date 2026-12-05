@@ -1,0 +1,52 @@
+import { Star, Stars } from "@/components/Brand";
+import { requireStudent } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { TYPES, stars, type LessonType } from "@/lib/questions";
+
+export const metadata = { title: "Thành tích" };
+
+export default async function Achievements() {
+  const { profile, supabase } = await requireStudent();
+  const { data: results } = await supabase.from("results").select("*").eq("student_id", profile.id).order("updated_at", { ascending: false });
+  const ids = (results ?? []).map((r) => r.lesson_id);
+  const { data: lessons } = ids.length ? await createAdminClient().from("lessons").select("id,title,type").in("id", ids) : { data: [] };
+  const L = new Map((lessons ?? []).map((l) => [l.id, l]));
+  const rows = (results ?? []).filter((r) => L.has(r.lesson_id));
+  const total = rows.reduce((a, r) => a + stars(r.best_score, r.total), 0);
+  return (
+    <>
+      <div className="top">
+        <div>
+          <h1>Thành tích của em</h1>
+          <p className="muted">Mỗi bài được tối đa 3 ngôi sao. Làm lại để được nhiều sao hơn!</p>
+        </div>
+        <div className="card row" style={{ padding: "14px 20px" }}><Star on size={34} /><h2>{total}</h2><span className="muted">ngôi sao</span></div>
+      </div>
+      {rows.length ? (
+        <div className="card scroll">
+          <table className="stack">
+            <thead><tr><th>Bài</th><th>Dạng</th><th>Lần cuối</th><th className="n">Điểm cao nhất</th><th className="n">Số lần làm</th><th>Sao</th></tr></thead>
+            <tbody>
+              {rows.map((r) => {
+                const l = L.get(r.lesson_id)!;
+                const t = TYPES[l.type as LessonType];
+                return (
+                  <tr key={r.lesson_id}>
+                    <td data-l="Bài"><b>{l.title}</b></td>
+                    <td data-l="Dạng"><span className={`pill t t-${t.c}`}>{t.n}</span></td>
+                    <td data-l="Lần cuối">{new Date(r.updated_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</td>
+                    <td data-l="Điểm cao nhất" className="n">{r.best_score}/{r.total}</td>
+                    <td data-l="Số lần làm" className="n">{r.attempts}</td>
+                    <td data-l="Sao"><Stars n={stars(r.best_score, r.total)} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="empty">Em chưa làm bài nào.</div>
+      )}
+    </>
+  );
+}
