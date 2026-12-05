@@ -7,7 +7,8 @@ import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { LessonRow } from "@/lib/data";
 import { QT, TYPES, type LessonType, type QType, type Question, type Spot } from "@/lib/questions";
-import { youtubeId } from "@/lib/youtube";
+import { parseYouTube } from "@/lib/youtube";
+import { YouTubePlayer } from "@/components/YouTubePlayer";
 import { deleteLesson, saveLesson } from "../../actions";
 
 type Draft = {
@@ -87,7 +88,8 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
   const [confirmDel, setConfirmDel] = useState(false);
   const [uploading, setUploading] = useState<number | null>(null);
   const [pending, start] = useTransition();
-  const vid = youtubeId(video);
+  const parsed = parseYouTube(video);
+  const vid = parsed?.id ?? parsed?.playlist ?? null;
 
   const upd = (i: number, patch: Partial<Draft>) => setQs((a) => a.map((q, k) => (k === i ? { ...q, ...patch } : q)));
 
@@ -149,10 +151,12 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
         </div>
         <label className="f">{tr("YouTube video link", "Link video YouTube")}<input value={video} onChange={(e) => setVideo(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" /></label>
         <div className="small">
-          {vid ? <span style={{ color: "var(--ok)", fontWeight: 800 }}>{tr("Video found", "Đã nhận video")} (ID {vid})</span>
+          {vid ? <span style={{ color: "var(--ok)", fontWeight: 800 }}>{tr("Video found, students will watch it right here in the app", "Đã nhận video, học sinh sẽ xem ngay trong web")} (ID {vid})</span>
+            : /youtube\.com\/(results|@|c\/|channel\/|user\/)/i.test(video) ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>{tr("This is a search or channel page, not a video. Open the video you want, press Share → Copy, and paste that link.", "Đây là link trang tìm kiếm/kênh, không phải video. Mở đúng video, bấm Chia sẻ → Sao chép rồi dán link đó vào.")}</span>
             : video ? <span style={{ color: "var(--bad)", fontWeight: 700 }}>{tr("Video not recognised. Paste a link like youtube.com/watch?v=… or youtu.be/…", "Chưa nhận ra video. Dán link dạng youtube.com/watch?v=… hoặc youtu.be/…")}</span>
               : <span className="muted">{tr("Upload the video to YouTube (Unlisted is fine), then paste the link here.", "Tải video lên YouTube (có thể để Không công khai) rồi dán link vào đây.")}</span>}
         </div>
+        {parsed && <div style={{ maxWidth: 480 }}><YouTubePlayer video={parsed} title={tr("Video preview", "Xem trước video")} /></div>}
       </div>
 
       <h2 style={{ margin: "8px 0 12px" }}>{tr("Exercises", "Bài tập")} ({qs.length})</h2>

@@ -144,6 +144,8 @@ a{color:inherit}
 a.btn{text-decoration:none}
 a.lcard{text-decoration:none;color:inherit}
 .video-frame{aspect-ratio:16/9;width:100%;border:0;border-radius:18px;display:block;background:#000}
+.video-wrap.vertical .video-frame{aspect-ratio:9/16;max-height:70vh;width:auto;margin:0 auto}
+.video-alt{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
 .spin{opacity:.6;pointer-events:none}
 .tabs a{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 14px;font-weight:800;color:var(--muted);min-height:40px;text-decoration:none;display:inline-flex;align-items:center}.tabs a.on{border-color:var(--brand);color:var(--brand);background:var(--brand-s)}
 .tabs .count{margin-left:10px;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:var(--brand-s);color:var(--muted);font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}.tabs a.on .count{background:var(--brand);color:#fff}
