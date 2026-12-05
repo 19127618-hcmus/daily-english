@@ -19,22 +19,30 @@ export type LessonRow = {
 export type LessonMeta = Pick<LessonRow, "id" | "title" | "type"> & { qcount: number };
 export type ResultRow = { student_id: string; lesson_id: string; best_score: number; last_score: number; total: number; attempts: number; updated_at: string };
 
-/** Lessons opened for a class (earliest open date per lesson), newest first. */
+/** Lessons opened for a class (earliest open date per lesson), newest first.
+ *  `added` is the later of when the lesson was created and when it was scheduled, so lessons opening on the same day still sort by recency. */
 export async function openedForClass(classId: string, today = todayVN()) {
   // One query: opened schedule rows with lesson info (lessons embedded through the foreign key)
   const { data } = await createAdminClient()
     .from("schedule")
-    .select("open_date, lessons(id,title,type,questions)")
+    .select("open_date, created_at, lessons(id,title,type,questions,created_at)")
     .eq("class_id", classId)
     .lte("open_date", today)
     .order("open_date", { ascending: true });
-  type Row = { open_date: string; lessons: { id: string; title: string; type: LessonType; questions: unknown[] } | null };
-  const first = new Map<string, { id: string; title: string; type: LessonType; qcount: number; date: string }>();
+  type Row = { open_date: string; created_at: string; lessons: { id: string; title: string; type: LessonType; questions: unknown[]; created_at: string } | null };
+  const first = new Map<string, { id: string; title: string; type: LessonType; qcount: number; date: string; added: string }>();
   for (const r of (data ?? []) as unknown as Row[]) {
     const l = r.lessons;
-    if (l && !first.has(l.id)) first.set(l.id, { id: l.id, title: l.title, type: l.type, qcount: l.questions.length, date: r.open_date });
+    if (l && !first.has(l.id)) first.set(l.id, { id: l.id, title: l.title, type: l.type, qcount: l.questions.length, date: r.open_date, added: maxIso(r.created_at, l.created_at) });
   }
-  return [...first.values()].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return [...first.values()].sort(newestFirst);
+}
+
+const maxIso = (a: string, b: string) => (a > b ? a : b);
+
+/** Newest open date first; same day → most recently added first; then by title. */
+export function newestFirst(a: { date: string; added: string; title: string }, b: { date: string; added: string; title: string }) {
+  return b.date.localeCompare(a.date) || b.added.localeCompare(a.added) || a.title.localeCompare(b.title);
 }
 
 /** Load a lesson with answers, only if the user may do or view it. */

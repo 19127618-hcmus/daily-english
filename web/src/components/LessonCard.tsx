@@ -42,11 +42,13 @@ export async function LessonCard({ id, title, type, qcount, date, today, due, le
           ) : status === "late" ? (
             <>
               <span className="pill st late">{tr(`${days(-left)} late`, `Trễ hạn ${-left} ngày`)}</span>
+              <Stars n={0} />
               <span className="small muted">{tr("Due", "Hạn")}: {fmtD(due, lang)}</span>
             </>
           ) : (
             <>
               <span className={`pill st ${left <= 1 ? "soon" : "todo"}`}>{left === 0 ? tr("Due today", "Hạn hôm nay") : left === 1 ? tr("Due tomorrow", "Hạn ngày mai") : tr(`${days(left)} left`, `Còn ${left} ngày`)}</span>
+              <Stars n={0} />
               <span className="small muted">{tr("Due", "Hạn")}: {fmtD(due, lang)}</span>
             </>
           )}

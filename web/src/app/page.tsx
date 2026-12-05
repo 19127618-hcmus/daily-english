@@ -21,7 +21,7 @@ export default async function Home() {
   const steps = [
     { n: 1, title: tr("Teacher sets the plan", "Cô giáo lên lịch"), text: tr("Pick lessons and the days they open for the class.", "Chọn bài và ngày mở bài cho cả lớp.") },
     { n: 2, title: tr("A little every day", "Mỗi ngày một chút"), text: tr("Watch a short video or read, then answer fun questions.", "Xem video ngắn hoặc đọc bài, rồi trả lời câu hỏi vui.") },
-    { n: 3, title: tr("Collect stars", "Sưu tập ngôi sao"), text: tr("Earn up to 3 stars per lesson and keep a daily streak.", "Nhận tới 3 sao mỗi bài và giữ chuỗi ngày học.") },
+    { n: 3, title: tr("Collect stars", "Sưu tập ngôi sao"), text: tr("Earn up to 5 stars per lesson and keep a daily streak.", "Nhận tới 5 sao mỗi bài và giữ chuỗi ngày học.") },
   ];
   const forStudents = [
     tr("Videos, reading texts and PDFs inside the app", "Video, bài đọc và PDF ngay trong ứng dụng"),

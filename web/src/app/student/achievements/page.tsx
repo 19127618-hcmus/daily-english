@@ -3,7 +3,7 @@ import { requireStudent } from "@/lib/auth";
 import { getLang } from "@/lib/i18n-server";
 import { makeTr } from "@/lib/i18n";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { TYPES, stars, type LessonType } from "@/lib/questions";
+import { MAX_STARS, TYPES, stars, type LessonType } from "@/lib/questions";
 
 export async function generateMetadata() {
   return { title: (await getLang()) === "vi" ? "Thành tích" : "Achievements" };
@@ -24,7 +24,7 @@ export default async function Achievements() {
       <div className="top">
         <div>
           <h1>{tr("My achievements", "Thành tích của em")}</h1>
-          <p className="muted">{tr("Each lesson gives up to 3 stars. Try again to earn more!", "Mỗi bài được tối đa 3 ngôi sao. Làm lại để được nhiều sao hơn!")}</p>
+          <p className="muted">{tr(`Each lesson gives up to ${MAX_STARS} stars. Try again to earn more!`, `Mỗi bài được tối đa ${MAX_STARS} ngôi sao. Làm lại để được nhiều sao hơn!`)}</p>
         </div>
         <div className="card row" style={{ padding: "14px 20px" }}><Star on size={34} /><h2>{total}</h2><span className="muted">{tr(total === 1 ? "star" : "stars", "ngôi sao")}</span></div>
       </div>

@@ -1,4 +1,5 @@
 import { MASCOT_INNER, MASCOT_VIEWBOX } from "@/lib/mascot";
+import { MAX_STARS } from "@/lib/questions";
 
 export function Logo({ size = 40 }: { size?: number }) {
   return (
@@ -36,8 +37,8 @@ export function Star({ on, size }: { on: boolean; size?: number }) {
 
 export function Stars({ n }: { n: number }) {
   return (
-    <span className="stars" aria-label={`${n}/3 ★`}>
-      {[0, 1, 2].map((i) => (
+    <span className="stars" aria-label={`${n}/${MAX_STARS} ★`}>
+      {Array.from({ length: MAX_STARS }, (_, i) => (
         <Star key={i} on={i < n} />
       ))}
     </span>

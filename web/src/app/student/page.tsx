@@ -3,12 +3,12 @@ import { Mascot, Star } from "@/components/Brand";
 import { SortSelect } from "@/components/SortSelect";
 import { LessonCard } from "@/components/LessonCard";
 import { requireStudent } from "@/lib/auth";
-import { classOf, openedForClass } from "@/lib/data";
+import { classOf, newestFirst, openedForClass } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLang } from "@/lib/i18n-server";
 import { makeTr } from "@/lib/i18n";
 import { addDays, diffDays, fmtD, shortD, todayVN } from "@/lib/dates";
-import { TYPES, stars, type LessonType } from "@/lib/questions";
+import { MAX_STARS, TYPES, stars, type LessonType } from "@/lib/questions";
 import type { LessonStatus } from "@/components/LessonCard";
 
 const SORTS = [
@@ -46,14 +46,16 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
   const lateN = items.filter((x) => x.status === "late").length;
   const todoN = items.filter((x) => x.status !== "done").length;
   const doneN = items.length - todoN;
-  const starCount = [...res.values()].reduce((a, r) => a + stars(r.best_score, r.total), 0);
+  // Stars earned out of the stars possible (MAX_STARS per opened lesson)
+  const starCount = items.reduce((a, o) => a + (o.result ? stars(o.result.best_score, o.result.total) : 0), 0);
+  const starMax = items.length * MAX_STARS;
 
   const rank = { late: 0, todo: 1, done: 2 } as const;
   const list = items
     .filter((o) => !f || o.type === f)
     .sort((a, b) =>
-      sort === "newest" ? b.date.localeCompare(a.date) || a.title.localeCompare(b.title)
-      : sort === "oldest" ? a.date.localeCompare(b.date) || a.title.localeCompare(b.title)
+      sort === "newest" ? newestFirst(a, b)
+      : sort === "oldest" ? newestFirst(b, a)
       // To do first: overdue → open (nearest due date first) → done (newest first)
       : rank[a.status] - rank[b.status] || (a.status === "done" ? b.date.localeCompare(a.date) : a.due.localeCompare(b.due)) || a.title.localeCompare(b.title),
     );
@@ -84,7 +86,7 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
         <dl className="stats">
           <div><dt>{tr("Done", "Đã làm")}</dt><dd>{doneN}<small>/{opened.length}</small></dd></div>
           {lateN > 0 && <div className="late"><dt>{tr("Overdue", "Trễ hạn")}</dt><dd>{lateN}</dd></div>}
-          <div><dt>{tr("Stars", "Ngôi sao")}</dt><dd>{starCount}<Star on size={18} /></dd></div>
+          <div><dt>{tr("Stars", "Ngôi sao")}</dt><dd>{starCount}<small>/{starMax}</small><Star on size={18} /></dd></div>
           {nextRow && <div><dt>{tr("Next lesson", "Bài mới")}</dt><dd className="d" title={fmtD(nextRow.open_date, lang)}>{shortD(nextRow.open_date, lang)}</dd></div>}
         </dl>
       </section>

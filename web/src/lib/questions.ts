@@ -207,7 +207,15 @@ export function grade(q: Question, st: AnswerState, seed: number): number {
   }
 }
 
-export const stars = (s: number, t: number) => (!t ? 0 : s / t >= 0.9 ? 3 : s / t >= 0.6 ? 2 : 1);
+/** Most stars one lesson can earn. */
+export const MAX_STARS = 5;
+
+/** Stars for a score: 90%+ → 5, 70%+ → 4, 50%+ → 3, 30%+ → 2, otherwise 1 (any finished attempt earns one). */
+export const stars = (s: number, t: number) => {
+  if (!t) return 0;
+  const p = s / t;
+  return p >= 0.9 ? 5 : p >= 0.7 ? 4 : p >= 0.5 ? 3 : p >= 0.3 ? 2 : 1;
+};
 
 /** Validate exercises entered by a teacher; returns the valid ones. */
 export function sanitizeQuestions(input: unknown): Question[] {

@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { submitLesson } from "@/app/student/actions";
 import { Star } from "@/components/Brand";
 import { Icon } from "@/components/Icons";
-import { QT, fillOk, grade, isPic, norm, points, reveal, seedOf, stars, totalPoints, type AnswerState, type PublicQuestion, type Question, type Reveal } from "@/lib/questions";
+import { MAX_STARS, QT, fillOk, grade, isPic, norm, points, reveal, seedOf, stars, totalPoints, type AnswerState, type PublicQuestion, type Question, type Reveal } from "@/lib/questions";
 import { PARK } from "./park";
 import { useTr } from "@/components/Lang";
 
@@ -59,8 +59,8 @@ export function Player({ lessonId, questions, answers, preview, backHref, backLa
     const n = stars(done.score, done.total);
     return (
       <div className="result">
-        <h2>{n === 3 ? tr("Excellent!", "Xuất sắc!") : n === 2 ? tr("Well done!", "Làm tốt lắm!") : tr("Keep trying!", "Cố gắng thêm nhé!")}</h2>
-        <div className="big">{[0, 1, 2].map((k) => <Star key={k} on={k < n} />)}</div>
+        <h2>{n === MAX_STARS ? tr("Excellent!", "Xuất sắc!") : n >= 3 ? tr("Well done!", "Làm tốt lắm!") : tr("Keep trying!", "Cố gắng thêm nhé!")}</h2>
+        <div className="big">{Array.from({ length: MAX_STARS }, (_, k) => <Star key={k} on={k < n} />)}</div>
         <p style={{ fontSize: 20 }}>{tr("You got", "Em được")} <b>{done.score}/{done.total}</b> {tr("points", "điểm")}</p>
         {preview ? <p className="note">{tr("Preview mode: results are not saved.", "Chế độ xem thử: kết quả không được lưu.")}</p>
           : pending ? <p className="note">{tr("Saving your score…", "Đang lưu điểm…")}</p>
