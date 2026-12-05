@@ -6,6 +6,7 @@ import { LangToggle } from "@/components/Lang";
 import { getSession } from "@/lib/auth";
 import { getTr } from "@/lib/i18n-server";
 import { lookStyle } from "@/lib/theme";
+import { MAX_STARS } from "@/lib/questions";
 
 // Signed-in users go straight to their area; everyone else sees the introduction page.
 export default async function Home() {
@@ -21,7 +22,7 @@ export default async function Home() {
   const steps = [
     { n: 1, title: tr("Teacher sets the plan", "Cô giáo lên lịch"), text: tr("Pick lessons and the days they open for the class.", "Chọn bài và ngày mở bài cho cả lớp.") },
     { n: 2, title: tr("A little every day", "Mỗi ngày một chút"), text: tr("Watch a short video or read, then answer fun questions.", "Xem video ngắn hoặc đọc bài, rồi trả lời câu hỏi vui.") },
-    { n: 3, title: tr("Collect stars", "Sưu tập ngôi sao"), text: tr("Earn up to 5 stars per lesson and keep a daily streak.", "Nhận tới 5 sao mỗi bài và giữ chuỗi ngày học.") },
+    { n: 3, title: tr("Collect stars", "Sưu tập ngôi sao"), text: tr(`Earn up to ${MAX_STARS} stars per lesson and keep a daily streak.`, `Nhận tới ${MAX_STARS} sao mỗi bài và giữ chuỗi ngày học.`) },
   ];
   const forStudents = [
     tr("Videos, reading texts and PDFs inside the app", "Video, bài đọc và PDF ngay trong ứng dụng"),
@@ -66,7 +67,7 @@ export default async function Home() {
           <div className="art" aria-hidden>
             <Mascot width="100%" height="100%" />
             <div className="badge">
-              <Star on size={22} /><Star on size={22} /><Star on size={22} />
+              {Array.from({ length: MAX_STARS }, (_, i) => <Star key={i} on size={22} />)}
               <span>{tr("Great job!", "Giỏi lắm!")}</span>
             </div>
           </div>
