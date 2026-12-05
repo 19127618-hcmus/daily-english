@@ -43,14 +43,14 @@ export const getSession = cache(async () => {
 export async function requireTeacher() {
   const s = await getSession();
   if (!s) redirect("/login");
-  if (s.profile.role !== "teacher") redirect("/hs");
+  if (s.profile.role !== "teacher") redirect("/student");
   return s;
 }
 
 export async function requireStudent() {
   const s = await getSession();
   if (!s) redirect("/login");
-  if (s.profile.role !== "student") redirect("/gv");
+  if (s.profile.role !== "student") redirect("/teacher");
   return s;
 }
 

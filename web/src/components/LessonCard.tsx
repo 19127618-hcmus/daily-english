@@ -19,7 +19,7 @@ export async function LessonCard({ id, title, type, qcount, date, today, due, le
   const label = status === "done" ? tr("Done", "Đã làm") : status === "late" ? tr("Overdue", "Trễ hạn") : tr("To do", "Chưa làm");
   const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
   return (
-    <Link href={`/hs/bai/${id}`} className={`lcard t-${t.c} st-${status}`} aria-label={`${title}, ${label}`}>
+    <Link href={`/student/lessons/${id}`} className={`lcard t-${t.c} st-${status}`} aria-label={`${title}, ${label}`}>
       <div className="tp">
         <span className="pill t" style={{ background: "var(--panel)" }}>{tr(t.e, t.n)}</span>
         {status === "done" ? (

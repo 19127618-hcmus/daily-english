@@ -87,7 +87,7 @@ export function NewClass() {
   const [pending, start] = useTransition();
   if (!open) return <button className="btn" onClick={() => setOpen(true)}>{tr("+ New class", "+ Tạo lớp")}</button>;
   return (
-    <form className={`row ${pending ? "spin" : ""}`} onSubmit={(e) => { e.preventDefault(); start(async () => { const id = await createClass(name); setOpen(false); setName(""); router.push(`/gv/lop?lop=${id}`); }); }}>
+    <form className={`row ${pending ? "spin" : ""}`} onSubmit={(e) => { e.preventDefault(); start(async () => { const id = await createClass(name); setOpen(false); setName(""); router.push(`/teacher/classes?class=${id}`); }); }}>
       <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("e.g. Class 4A", "vd: Lớp 4A")} required style={{ width: 180 }} />
       <button className="btn">{tr("Create", "Tạo")}</button>
       <button type="button" className="btn ghost" onClick={() => setOpen(false)}>{tr("Cancel", "Huỷ")}</button>
@@ -144,7 +144,7 @@ export function DeleteClass({ id, name }: { id: string; name: string }) {
       <button className="btn sm" style={{ background: "var(--bad)" }} onClick={() => start(async () => {
         const r = await deleteClass(id);
         if (r?.error) return setErr(r.error);
-        router.replace("/gv/lop");
+        router.replace("/teacher/classes");
       })}>{tr(`Delete ${name}`, `Xoá hẳn ${name}`)}</button>
       <button className="btn sm ghost" onClick={() => { setConfirm(false); setErr(""); }}>{tr("Cancel", "Huỷ")}</button>
       {err ? <span className="err small">{err}</span> : <span className="small muted">{tr("The class schedule is deleted too.", "Lịch giao bài của lớp cũng bị xoá.")}</span>}

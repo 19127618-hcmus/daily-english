@@ -8,12 +8,12 @@ export async function generateMetadata() {
   return { title: (await getLang()) === "vi" ? "Lịch giao bài" : "Schedule" };
 }
 
-export default async function SchedulePage({ searchParams }: PageProps<"/gv/lich">) {
+export default async function SchedulePage({ searchParams }: PageProps<"/teacher/schedule">) {
   const [{ supabase }, tr] = await Promise.all([requireTeacher(), getTr()]);
   const sp = await searchParams;
   const { data: classes } = await supabase.from("classes").select("*").order("name");
-  if (!classes?.length) return <div className="empty">{tr("No classes yet.", "Chưa có lớp nào.")} <Link href="/gv/lop">{tr("Create a class first", "Tạo lớp trước")}</Link>{tr(", then come back to assign lessons.", " rồi quay lại giao bài nhé.")}</div>;
-  const cls = (classes.find((c) => c.id === sp.lop) ?? classes[0]) as ClassRow;
+  if (!classes?.length) return <div className="empty">{tr("No classes yet.", "Chưa có lớp nào.")} <Link href="/teacher/classes">{tr("Create a class first", "Tạo lớp trước")}</Link>{tr(", then come back to assign lessons.", " rồi quay lại giao bài nhé.")}</div>;
+  const cls = (classes.find((c) => c.id === sp.class) ?? classes[0]) as ClassRow;
   const [{ data: lessons }, { data: sched }] = await Promise.all([
     supabase.from("lessons").select("id,title,type").order("created_at"),
     supabase.from("schedule").select("lesson_id,open_date").eq("class_id", cls.id),
@@ -27,7 +27,7 @@ export default async function SchedulePage({ searchParams }: PageProps<"/gv/lich
         </div>
       </div>
       <div className="tabs">
-        {classes.map((c) => <Link key={c.id} href={`/gv/lich?lop=${c.id}`} className={c.id === cls.id ? "on" : ""}>{c.name}</Link>)}
+        {classes.map((c) => <Link key={c.id} href={`/teacher/schedule?class=${c.id}`} className={c.id === cls.id ? "on" : ""}>{c.name}</Link>)}
       </div>
       <Board key={cls.id} cls={cls} lessons={lessons ?? []} sched={sched ?? []} today={todayVN()} />
     </>

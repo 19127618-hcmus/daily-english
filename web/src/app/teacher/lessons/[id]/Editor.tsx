@@ -96,7 +96,7 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
       const res = await saveLesson({ id: initial?.id, title, type, video_url: video, questions: qs.map(toPayload) });
       if ("error" in res) return setMsg({ ok: false, t: res.error! });
       setMsg({ ok: true, t: res.skipped ? tr(`Saved. Skipped ${pl(res.skipped, "incomplete question")}.`, `Đã lưu. Bỏ qua ${res.skipped} câu chưa điền đủ.`) : tr("Lesson saved.", "Đã lưu bài.") });
-      if (!initial) router.replace(`/gv/bai/${res.id}`);
+      if (!initial) router.replace(`/teacher/lessons/${res.id}`);
       else router.refresh();
     });
 
@@ -127,11 +127,11 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
     <div className={pending ? "spin" : ""}>
       <div className="top">
         <div>
-          <Link className="btn sm ghost" href="/gv/bai">← {tr("Lesson bank", "Ngân hàng bài")}</Link>
+          <Link className="btn sm ghost" href="/teacher/lessons">← {tr("Lesson bank", "Ngân hàng bài")}</Link>
           <h1 style={{ marginTop: 12 }}>{initial ? tr("Edit lesson", "Sửa bài") : tr("New lesson", "Tạo bài mới")}</h1>
         </div>
         <div className="row">
-          {initial && <Link className="btn ghost" href={`/gv/bai/${initial.id}/xem-thu`}>{tr("Preview", "Xem thử")}</Link>}
+          {initial && <Link className="btn ghost" href={`/teacher/lessons/${initial.id}/preview`}>{tr("Preview", "Xem thử")}</Link>}
           <button className="btn" onClick={save}>{tr("Save lesson", "Lưu bài")}</button>
         </div>
       </div>
@@ -184,7 +184,7 @@ export function Editor({ initial }: { initial: LessonRow | null }) {
           {confirmDel ? (
             <>
               <span className="small">{tr("Delete this lesson from the bank and from every class schedule? Student results are deleted too.", "Xoá bài này khỏi ngân hàng và khỏi lịch của mọi lớp? Kết quả của học sinh cũng bị xoá.")}</span>
-              <button className="btn sm" style={{ background: "var(--bad)" }} onClick={() => start(async () => { await deleteLesson(initial.id); router.replace("/gv/bai"); })}>{tr("Delete", "Xoá hẳn")}</button>
+              <button className="btn sm" style={{ background: "var(--bad)" }} onClick={() => start(async () => { await deleteLesson(initial.id); router.replace("/teacher/lessons"); })}>{tr("Delete", "Xoá hẳn")}</button>
               <button className="btn sm ghost" onClick={() => setConfirmDel(false)}>{tr("Cancel", "Huỷ")}</button>
             </>
           ) : (

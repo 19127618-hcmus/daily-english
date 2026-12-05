@@ -13,7 +13,7 @@ export async function generateMetadata() {
   return { title: (await getLang()) === "vi" ? "Lớp & học sinh" : "Classes & students" };
 }
 
-export default async function ClassesPage({ searchParams }: PageProps<"/gv/lop">) {
+export default async function ClassesPage({ searchParams }: PageProps<"/teacher/classes">) {
   const [{ supabase }, lang] = await Promise.all([requireTeacher(), getLang()]);
   const tr = makeTr(lang);
   const H = { s: tr("Student", "Học sinh"), u: tr("Username", "Tên đăng nhập"), d: tr("Done", "Đã làm"), a: tr("Average", "Điểm TB"), st: tr("Stars", "Sao") };
@@ -31,7 +31,7 @@ export default async function ClassesPage({ searchParams }: PageProps<"/gv/lop">
   );
   if (!classes?.length) return <>{header}<div className="empty">{tr("No classes yet. Click “New class” to start.", "Chưa có lớp nào. Bấm “Tạo lớp” để bắt đầu.")}</div></>;
 
-  const c = (classes.find((x) => x.id === sp.lop) ?? classes[0]) as ClassRow;
+  const c = (classes.find((x) => x.id === sp.class) ?? classes[0]) as ClassRow;
   const today = todayVN();
   const [{ data: students }, { data: sched }] = await Promise.all([
     supabase.from("profiles").select("id,full_name,username,theme,bg").eq("role", "student").eq("class_id", c.id).order("full_name"),
@@ -51,7 +51,7 @@ export default async function ClassesPage({ searchParams }: PageProps<"/gv/lop">
     <>
       {header}
       <div className="tabs">
-        {classes.map((x) => <Link key={x.id} href={`/gv/lop?lop=${x.id}`} className={x.id === c.id ? "on" : ""}>{x.name}<span className="count" aria-label={tr("students", "học sinh")}>{counts.get(x.id) ?? 0}</span></Link>)}
+        {classes.map((x) => <Link key={x.id} href={`/teacher/classes?class=${x.id}`} className={x.id === c.id ? "on" : ""}>{x.name}<span className="count" aria-label={tr("students", "học sinh")}>{counts.get(x.id) ?? 0}</span></Link>)}
       </div>
 
       {/* key: đổi lớp thì làm mới trạng thái các ô nhập/menu */}

@@ -20,13 +20,13 @@ export async function placeLesson(classId: string, lessonId: string, date: strin
   if (fromDate === date) return;
   fail((await supabase.from("schedule").upsert({ class_id: classId, lesson_id: lessonId, open_date: date }, { onConflict: "class_id,lesson_id,open_date", ignoreDuplicates: true })).error);
   if (fromDate) fail((await supabase.from("schedule").delete().match({ class_id: classId, lesson_id: lessonId, open_date: fromDate })).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function unplaceLesson(classId: string, lessonId: string, date: string) {
   const { supabase } = await assertTeacher();
   fail((await supabase.from("schedule").delete().match({ class_id: classId, lesson_id: lessonId, open_date: date })).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function updateClassSchedule(classId: string, patch: { mode?: "weekly" | "daily"; days?: number[]; per_session?: number; due_days?: number }) {
@@ -37,7 +37,7 @@ export async function updateClassSchedule(classId: string, patch: { mode?: "week
   if (patch.per_session) p.per_session = Math.min(5, Math.max(1, Math.round(patch.per_session)));
   if (patch.due_days) p.due_days = Math.min(60, Math.max(1, Math.round(patch.due_days)));
   fail((await supabase.from("classes").update(p).eq("id", classId)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 /** Xếp các bài chưa giao cho lớp vào các buổi trống sắp tới, mỗi buổi `per_session` bài. */
@@ -63,14 +63,14 @@ export async function autoFill(classId: string): Promise<number> {
     sessions++;
   }
   if (rows.length) fail((await supabase.from("schedule").insert(rows)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
   return sessions;
 }
 
 export async function clearFuture(classId: string) {
   const { supabase } = await assertTeacher();
   fail((await supabase.from("schedule").delete().eq("class_id", classId).gt("open_date", todayVN())).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 /* ---------- Bài học ---------- */
@@ -90,7 +90,7 @@ export async function saveLesson(input: { id?: string; title: string; type: Less
   if (error) return { error: error.message };
   const keep = new Set(imagePaths(questions));
   await removeImages(supabase, oldImgs.filter((p) => !keep.has(p)));
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
   return { id: data.id as string, skipped };
 }
 
@@ -99,7 +99,7 @@ export async function deleteLesson(id: string) {
   const imgs = imagePaths((await supabase.from("lessons").select("questions").eq("id", id).single()).data?.questions);
   fail((await supabase.from("lessons").delete().eq("id", id)).error);
   await removeImages(supabase, imgs);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 /** Đường dẫn ảnh trong bucket lesson-images mà bài đang dùng. */
@@ -123,7 +123,7 @@ export async function createClass(name: string) {
   if (!n) throw new Error((await getTr())("Enter a class name", "Nhập tên lớp"));
   const { data, error } = await supabase.from("classes").insert({ name: n }).select("id").single();
   fail(error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
   return data!.id as string;
 }
 
@@ -131,7 +131,7 @@ export async function renameClass(classId: string, name: string) {
   const { supabase } = await assertTeacher();
   if (!name.trim()) throw new Error((await getTr())("Enter a class name", "Nhập tên lớp"));
   fail((await supabase.from("classes").update({ name: name.trim() }).eq("id", classId)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function deleteClass(classId: string) {
@@ -139,7 +139,7 @@ export async function deleteClass(classId: string) {
   const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("class_id", classId);
   if (count) return { error: (await getTr())("This class still has students. Move or delete them first.", "Lớp còn học sinh. Chuyển hoặc xoá học sinh trước.") };
   fail((await supabase.from("classes").delete().eq("id", classId)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
   return {};
 }
 
@@ -148,19 +148,19 @@ export async function setClassLook(classId: string, kind: "theme" | "bg", value:
   const v = value === null ? null : kind === "theme" ? validAccent(value) : validBg(value);
   if (value !== null && !v) throw new Error((await getTr())("Invalid colour", "Màu không hợp lệ"));
   fail((await supabase.from("classes").update({ [kind]: v }).eq("id", classId)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function setAllowPick(classId: string, allow: boolean) {
   const { supabase } = await assertTeacher();
   fail((await supabase.from("classes").update({ allow_pick: allow }).eq("id", classId)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function resetStudentLooks(classId: string) {
   const { supabase } = await assertTeacher();
   fail((await supabase.from("profiles").update({ theme: null, bg: null }).eq("class_id", classId).eq("role", "student")).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function setTeacherLook(kind: "theme" | "bg", value: string | null) {
@@ -168,7 +168,7 @@ export async function setTeacherLook(kind: "theme" | "bg", value: string | null)
   const v = value === null ? null : kind === "theme" ? validAccent(value) : validBg(value);
   if (value !== null && !v) throw new Error((await getTr())("Invalid colour", "Màu không hợp lệ"));
   fail((await supabase.from("profiles").update({ [kind]: v }).eq("id", profile.id)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 const slugify = (s: string) =>
@@ -181,7 +181,7 @@ export async function addStudent(classId: string, fullName: string): Promise<{ u
   if (!name) return { error: (await getTr())("Enter the student's full name", "Nhập họ tên học sinh") };
   const { data: cls } = await supabase.from("classes").select("name").eq("id", classId).single();
   if (!cls) return { error: (await getTr())("Class not found", "Không tìm thấy lớp") };
-  const base = (slugify(name.split(" ").slice(-2).join("")) || "hocsinh") + "." + (slugify(cls.name).replace(/^lop/, "") || "lop");
+  const base = (slugify(name.split(" ").slice(-2).join("")) || "hocsinh") + "." + (slugify(cls.name).replace(/^(lop|class)/, "") || "lop");
   const admin = createAdminClient();
   let username = base;
   for (let k = 2; ; k++) {
@@ -197,7 +197,7 @@ export async function addStudent(classId: string, fullName: string): Promise<{ u
     await admin.auth.admin.deleteUser(data.user.id);
     return { error: e2.message };
   }
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
   return { username, password };
 }
 
@@ -219,12 +219,12 @@ export async function resetPassword(studentId: string) {
 export async function moveStudent(studentId: string, classId: string) {
   await studentGuard(studentId);
   fail((await createAdminClient().from("profiles").update({ class_id: classId }).eq("id", studentId)).error);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function deleteStudent(studentId: string) {
   await studentGuard(studentId);
   const { error } = await createAdminClient().auth.admin.deleteUser(studentId); // profile + kết quả xoá theo cascade
   if (error) throw new Error(error.message);
-  revalidatePath("/gv", "layout");
+  revalidatePath("/teacher", "layout");
 }

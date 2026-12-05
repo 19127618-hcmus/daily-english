@@ -8,10 +8,10 @@ export async function generateMetadata() {
   return { title: (await getLang()) === "vi" ? "Bài học" : "Lessons" };
 }
 
-export default async function LessonBank({ searchParams }: PageProps<"/gv/bai">) {
+export default async function LessonBank({ searchParams }: PageProps<"/teacher/lessons">) {
   const [{ supabase }, lang] = await Promise.all([requireTeacher(), getLang()]);
   const tr = makeTr(lang);
-  const f = (await searchParams).loai as LessonType | undefined;
+  const f = (await searchParams).type as LessonType | undefined;
   const { data } = await supabase.from("lessons").select("id,title,type,questions").order("created_at");
   const all = data ?? [];
   const list = all.filter((l) => !f || l.type === f);
@@ -20,11 +20,11 @@ export default async function LessonBank({ searchParams }: PageProps<"/gv/bai">)
     <>
       <div className="top">
         <div><h1>{tr("Lesson bank", "Ngân hàng bài")}</h1><p className="muted">{tr(`${pl(all.length, "lesson")} · each has a YouTube video and exercises`, `${all.length} bài · mỗi bài gồm video YouTube và các bài tập`)}</p></div>
-        <Link className="btn" href="/gv/bai/moi">{tr("+ New lesson", "+ Tạo bài mới")}</Link>
+        <Link className="btn" href="/teacher/lessons/new">{tr("+ New lesson", "+ Tạo bài mới")}</Link>
       </div>
       <div className="tabs">
         {tabs.map(([k, n]) => (
-          <Link key={n} href={k ? `/gv/bai?loai=${k}` : "/gv/bai"} className={f === k ? "on" : ""}>
+          <Link key={n} href={k ? `/teacher/lessons?type=${k}` : "/teacher/lessons"} className={f === k ? "on" : ""}>
             {n}&nbsp;<span className="muted">{k ? all.filter((l) => l.type === k).length : all.length}</span>
           </Link>
         ))}
@@ -47,15 +47,15 @@ export default async function LessonBank({ searchParams }: PageProps<"/gv/bai">)
                   ))}
                 </div>
                 <div className="row" style={{ marginTop: "auto" }}>
-                  <Link className="btn sm" href={`/gv/bai/${l.id}/xem-thu`}>{tr("Preview", "Xem thử")}</Link>
-                  <Link className="btn sm ghost" href={`/gv/bai/${l.id}`}>{tr("Edit", "Sửa")}</Link>
+                  <Link className="btn sm" href={`/teacher/lessons/${l.id}/preview`}>{tr("Preview", "Xem thử")}</Link>
+                  <Link className="btn sm ghost" href={`/teacher/lessons/${l.id}`}>{tr("Edit", "Sửa")}</Link>
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="empty">{tr("No lessons yet.", "Chưa có bài nào.")} <Link href="/gv/bai/moi">{tr("Create your first lesson", "Tạo bài đầu tiên")}</Link>.</div>
+        <div className="empty">{tr("No lessons yet.", "Chưa có bài nào.")} <Link href="/teacher/lessons/new">{tr("Create your first lesson", "Tạo bài đầu tiên")}</Link>.</div>
       )}
     </>
   );

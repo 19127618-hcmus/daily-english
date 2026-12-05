@@ -11,6 +11,24 @@ const supabaseKey =
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_ANON_KEY: supabaseKey },
   images: { remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }] },
+  // Đường dẫn cũ bằng tiếng Việt (/hs, /gv…) chuyển sang đường dẫn tiếng Anh, để link/bookmark cũ vẫn dùng được
+  async redirects() {
+    const map: [string, string][] = [
+      ["/hs/bai/:id", "/student/lessons/:id"],
+      ["/hs/thanh-tich", "/student/achievements"],
+      ["/hs/cai-dat", "/student/settings"],
+      ["/hs", "/student"],
+      ["/gv/bai/moi", "/teacher/lessons/new"],
+      ["/gv/bai/:id/xem-thu", "/teacher/lessons/:id/preview"],
+      ["/gv/bai/:id", "/teacher/lessons/:id"],
+      ["/gv/bai", "/teacher/lessons"],
+      ["/gv/lich", "/teacher/schedule"],
+      ["/gv/lop", "/teacher/classes"],
+      ["/gv/cai-dat", "/teacher/settings"],
+      ["/gv", "/teacher"],
+    ];
+    return map.map(([source, destination]) => ({ source, destination, permanent: false }));
+  },
 };
 
 export default nextConfig;

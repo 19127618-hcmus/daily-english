@@ -27,9 +27,9 @@ export default async function Overview() {
           <h1>{tr("Hello", "Chào")} {profile.full_name}!</h1>
           <p className="muted">{fmtD(today, lang)} · {tr(pl(classes?.length ?? 0, "class", "classes"), `${classes?.length ?? 0} lớp`)} · {tr(pl(students?.length ?? 0, "student"), `${students?.length ?? 0} học sinh`)} · {tr(`${pl(lessonCount ?? 0, "lesson")} in the bank`, `${lessonCount ?? 0} bài trong ngân hàng`)}</p>
         </div>
-        <Link className="btn" href="/gv/lich"><Icon name="cal" /> {tr("Assign lessons", "Giao bài")}</Link>
+        <Link className="btn" href="/teacher/schedule"><Icon name="cal" /> {tr("Assign lessons", "Giao bài")}</Link>
       </div>
-      {!classes?.length && <div className="empty">{tr("No classes yet.", "Chưa có lớp nào.")} <Link href="/gv/lop">{tr("Create your first class", "Tạo lớp đầu tiên")}</Link>.</div>}
+      {!classes?.length && <div className="empty">{tr("No classes yet.", "Chưa có lớp nào.")} <Link href="/teacher/classes">{tr("Create your first class", "Tạo lớp đầu tiên")}</Link>.</div>}
       <div className="kpis">
         {(classes as ClassRow[] | null)?.map((c) => {
           const st = (students ?? []).filter((s) => s.class_id === c.id);
@@ -61,8 +61,8 @@ export default async function Overview() {
                 {miss.length ? miss.map((s) => s.full_name).join(", ") : <span className="muted">{latest ? tr("everyone is done", "tất cả đã làm") : tr("no lessons opened yet", "chưa mở bài nào")}</span>}
               </div>
               <div className="row">
-                <Link className="btn sm ghost" href={`/gv/lop?lop=${c.id}`}>{tr("See results", "Xem kết quả")}</Link>
-                <Link className="btn sm ghost" href={`/gv/lich?lop=${c.id}`}>{tr("Edit schedule", "Sửa lịch")}</Link>
+                <Link className="btn sm ghost" href={`/teacher/classes?class=${c.id}`}>{tr("See results", "Xem kết quả")}</Link>
+                <Link className="btn sm ghost" href={`/teacher/schedule?class=${c.id}`}>{tr("Edit schedule", "Sửa lịch")}</Link>
               </div>
             </div>
           );

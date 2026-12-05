@@ -13,16 +13,16 @@ import type { LessonStatus } from "@/components/LessonCard";
 
 const SORTS = [
   ["", "To do first", "Chưa làm trước"],
-  ["moi", "Newest", "Mới nhất"],
-  ["cu", "Oldest", "Cũ nhất"],
+  ["newest", "Newest", "Mới nhất"],
+  ["oldest", "Oldest", "Cũ nhất"],
 ] as const;
 
-export default async function StudentHome({ searchParams }: PageProps<"/hs">) {
+export default async function StudentHome({ searchParams }: PageProps<"/student">) {
   const [{ profile, supabase }, lang] = await Promise.all([requireStudent(), getLang()]);
   const tr = makeTr(lang);
   const sp = await searchParams;
-  const f = typeof sp.loai === "string" && sp.loai in TYPES ? sp.loai : undefined;
-  const sort = sp.sap === "moi" || sp.sap === "cu" ? sp.sap : "";
+  const f = typeof sp.type === "string" && sp.type in TYPES ? sp.type : undefined;
+  const sort = sp.sort === "newest" || sp.sort === "oldest" ? sp.sort : "";
   const today = todayVN();
   if (!profile.class_id) return <div className="empty">{tr("You are not in a class yet. Please tell your teacher!", "Em chưa được xếp vào lớp nào. Em báo cô giáo nhé!")}</div>;
   const [opened, { data: results }, { data: nextRow }, cls] = await Promise.all([
@@ -52,20 +52,20 @@ export default async function StudentHome({ searchParams }: PageProps<"/hs">) {
   const list = items
     .filter((o) => !f || o.type === f)
     .sort((a, b) =>
-      sort === "moi" ? b.date.localeCompare(a.date) || a.title.localeCompare(b.title)
-      : sort === "cu" ? a.date.localeCompare(b.date) || a.title.localeCompare(b.title)
+      sort === "newest" ? b.date.localeCompare(a.date) || a.title.localeCompare(b.title)
+      : sort === "oldest" ? a.date.localeCompare(b.date) || a.title.localeCompare(b.title)
       // Chưa làm trước: trễ hạn → còn hạn (hạn gần nhất trước) → đã làm (mới nhất trước)
       : rank[a.status] - rank[b.status] || (a.status === "done" ? b.date.localeCompare(a.date) : a.due.localeCompare(b.due)) || a.title.localeCompare(b.title),
     );
 
-  const href = (p: { loai?: string; sap?: string }) => {
+  const href = (p: { type?: string; sort?: string }) => {
     const q = new URLSearchParams();
-    const loai = "loai" in p ? p.loai : f;
-    const sap = "sap" in p ? p.sap : sort;
-    if (loai) q.set("loai", loai);
-    if (sap) q.set("sap", sap);
+    const type = "type" in p ? p.type : f;
+    const so = "sort" in p ? p.sort : sort;
+    if (type) q.set("type", type);
+    if (so) q.set("sort", so);
     const s = q.toString();
-    return s ? `/hs?${s}` : "/hs";
+    return s ? `/student?${s}` : "/student";
   };
   const tabs: [string, string][] = [["", tr("All", "Tất cả")], ...Object.entries(TYPES).map(([k, v]) => [k, tr(v.e, v.n)] as [string, string])];
 
@@ -94,11 +94,11 @@ export default async function StudentHome({ searchParams }: PageProps<"/hs">) {
           <h2>{tr("My lessons", "Bài tập của em")}</h2>
           <div className="muted small">{tr(`Due ${dueDays} ${dueDays === 1 ? "day" : "days"} after opening`, `Hạn làm: ${dueDays} ngày sau khi mở`)}</div>
         </div>
-        <SortSelect label={tr("Sort", "Sắp xếp")} value={sort} options={SORTS.map(([k, en, vi]) => ({ key: k, href: href({ sap: k }), label: tr(en, vi) }))} />
+        <SortSelect label={tr("Sort", "Sắp xếp")} value={sort} options={SORTS.map(([k, en, vi]) => ({ key: k, href: href({ sort: k }), label: tr(en, vi) }))} />
       </div>
       <nav className="tabs chiprow" aria-label={tr("Lesson type", "Dạng bài")}>
         {tabs.map(([k, n]) => (
-          <Link key={n} href={href({ loai: k })} scroll={false} className={(f ?? "") === k ? "on" : ""} aria-current={(f ?? "") === k ? "page" : undefined}>{n}</Link>
+          <Link key={n} href={href({ type: k })} scroll={false} className={(f ?? "") === k ? "on" : ""} aria-current={(f ?? "") === k ? "page" : undefined}>{n}</Link>
         ))}
       </nav>
       {list.length ? (

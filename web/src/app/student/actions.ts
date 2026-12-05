@@ -29,7 +29,7 @@ export async function submitLesson(lessonId: string, states: AnswerState[]): Pro
       updated_at: new Date().toISOString(),
     });
     if (error) return { error: error.message };
-    // Không cần revalidatePath: trang /hs là trang động, lần mở sau luôn lấy dữ liệu mới
+    // Không cần revalidatePath: trang /student là trang động, lần mở sau luôn lấy dữ liệu mới
   }
   return { score, total };
 }
@@ -42,5 +42,5 @@ export async function setMyLook(kind: "theme" | "bg", value: string | null) {
   const v = value === null ? null : kind === "theme" ? validAccent(value) : validBg(value);
   if (value !== null && !v) throw new Error(tr("Invalid colour", "Màu không hợp lệ"));
   await createAdminClient().from("profiles").update({ [kind]: v }).eq("id", profile.id);
-  revalidatePath("/hs", "layout");
+  revalidatePath("/student", "layout");
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { submitLesson } from "@/app/hs/actions";
+import { submitLesson } from "@/app/student/actions";
 import { Star } from "@/components/Brand";
 import { Icon } from "@/components/Icons";
 import { QT, fillOk, grade, isPic, norm, points, reveal, seedOf, stars, totalPoints, type AnswerState, type PublicQuestion, type Question, type Reveal } from "@/lib/questions";
