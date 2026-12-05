@@ -57,6 +57,8 @@ Mã chính:
 
 ## Deploy (Vercel)
 
-Import thư mục `web/`, thêm 3 biến `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`. Trước khi bàn giao, xoá dữ liệu demo: `npm run seed-demo -- --reset` sẽ xoá
+Import repo, đặt **Root Directory = `web`**, **Function Region = Tokyo (hnd1)** (cùng vùng với Supabase).
+Thêm 3 biến (nhận cả 2 kiểu tên):
+`NEXT_PUBLIC_SUPABASE_URL` hoặc `SUPABASE_URL`; `NEXT_PUBLIC_SUPABASE_ANON_KEY` hoặc `SUPABASE_PUBLISHABLE_KEY`;
+`SUPABASE_SERVICE_ROLE_KEY` hoặc `SUPABASE_SECRET_KEY`. Thêm/sửa biến xong phải **Redeploy**. Trước khi bàn giao, xoá dữ liệu demo: `npm run seed-demo -- --reset` sẽ xoá
 lớp/bài/học sinh cũ rồi tạo lại dữ liệu mẫu. Nếu không cần mẫu, xoá trực tiếp trong Supabase.
