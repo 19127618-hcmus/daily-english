@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { Mascot } from "@/components/Brand";
+import { Mascot, Star } from "@/components/Brand";
+import { SortSelect } from "@/components/SortSelect";
 import { LessonCard } from "@/components/LessonCard";
 import { requireStudent } from "@/lib/auth";
 import { classOf, openedForClass } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLang } from "@/lib/i18n-server";
 import { makeTr } from "@/lib/i18n";
-import { addDays, diffDays, fmtD, todayVN } from "@/lib/dates";
+import { addDays, diffDays, fmtD, shortD, todayVN } from "@/lib/dates";
 import { TYPES, stars, type LessonType } from "@/lib/questions";
 import type { LessonStatus } from "@/components/LessonCard";
 
@@ -71,36 +72,35 @@ export default async function StudentHome({ searchParams }: PageProps<"/hs">) {
   return (
     <>
       <section className="hero">
-        <div>
+        <div className="hi">
           <h1>{tr("Hi", "Chào")} {profile.full_name}!</h1>
           <p>
             {lateN ? tr(<>You have <b>{lateN} overdue {lateN === 1 ? "lesson" : "lessons"}</b>. Do {lateN === 1 ? "it" : "them"} now!</>, <>Em có <b>{lateN} bài trễ hạn</b>. Làm ngay nhé!</>)
               : todoN ? tr(<>You have <b>{todoN} {todoN === 1 ? "lesson" : "lessons"}</b> waiting. You can do it!</>, <>Em có <b>{todoN} bài</b> đang chờ. Cố lên nhé!</>)
               : opened.length ? tr("You have finished every lesson. Great job!", "Em đã làm hết bài rồi. Giỏi quá!") : tr("No lessons are open yet. Come back later!", "Cô chưa mở bài nào. Em quay lại sau nhé!")}
           </p>
-          <div className="stats">
-            <span>{doneN}/{opened.length} {tr("done", "bài đã làm")}</span>
-            {lateN > 0 && <span className="late">{lateN} {tr("overdue", "bài trễ hạn")}</span>}
-            <span>{starCount} {tr(starCount === 1 ? "star" : "stars", "ngôi sao")}</span>
-            {nextRow && <span>{tr("Next lesson", "Bài mới")}: {fmtD(nextRow.open_date, lang)}</span>}
-          </div>
         </div>
-        <Mascot />
+        <Mascot className="mascot" />
+        <dl className="stats">
+          <div><dt>{tr("Done", "Đã làm")}</dt><dd>{doneN}<small>/{opened.length}</small></dd></div>
+          {lateN > 0 && <div className="late"><dt>{tr("Overdue", "Trễ hạn")}</dt><dd>{lateN}</dd></div>}
+          <div><dt>{tr("Stars", "Ngôi sao")}</dt><dd>{starCount}<Star on size={18} /></dd></div>
+          {nextRow && <div><dt>{tr("Next lesson", "Bài mới")}</dt><dd className="d" title={fmtD(nextRow.open_date, lang)}>{shortD(nextRow.open_date, lang)}</dd></div>}
+        </dl>
       </section>
 
-      <div className="sec"><h2>{tr("My lessons", "Bài tập của em")}</h2><span className="muted small">{tr(`Due ${dueDays} ${dueDays === 1 ? "day" : "days"} after opening`, `Hạn làm: ${dueDays} ngày sau khi mở`)}</span></div>
-      <div className="filters">
-        <div className="tabs" aria-label={tr("Lesson type", "Dạng bài")}>
-          {tabs.map(([k, n]) => (
-            <Link key={n} href={href({ loai: k })} className={(f ?? "") === k ? "on" : ""} aria-current={(f ?? "") === k ? "page" : undefined}>{n}</Link>
-          ))}
+      <div className="sec">
+        <div>
+          <h2>{tr("My lessons", "Bài tập của em")}</h2>
+          <div className="muted small">{tr(`Due ${dueDays} ${dueDays === 1 ? "day" : "days"} after opening`, `Hạn làm: ${dueDays} ngày sau khi mở`)}</div>
         </div>
-        <div className="seg sm" aria-label={tr("Sort", "Sắp xếp")}>
-          {SORTS.map(([k, en, vi]) => (
-            <Link key={k} href={href({ sap: k })} className={sort === k ? "on" : ""} aria-current={sort === k ? "true" : undefined}>{tr(en, vi)}</Link>
-          ))}
-        </div>
+        <SortSelect label={tr("Sort", "Sắp xếp")} value={sort} options={SORTS.map(([k, en, vi]) => ({ key: k, href: href({ sap: k }), label: tr(en, vi) }))} />
       </div>
+      <nav className="tabs chiprow" aria-label={tr("Lesson type", "Dạng bài")}>
+        {tabs.map(([k, n]) => (
+          <Link key={n} href={href({ loai: k })} scroll={false} className={(f ?? "") === k ? "on" : ""} aria-current={(f ?? "") === k ? "page" : undefined}>{n}</Link>
+        ))}
+      </nav>
       {list.length ? (
         <div className="grid">{list.map((o) => <LessonCard key={o.id} {...o} today={today} />)}</div>
       ) : (
